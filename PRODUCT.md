@@ -94,6 +94,15 @@ If it fails two or more of these, it probably doesn't belong.
 - **Five songs.** Each run plays the next tune (Orbit, Sunny, Nebula, Alien, Deep); Orbit stays the home theme. The rocket gives a happy "wheee" on Fever and at the station, and planets occasionally say a word when you land.
 - **Upgrades you can see.** The tractor beam shows as a dashed blue ring around the next planet (the grab range), and widens in the hangar per level; the laser line grows per level.
 - **The home screen is your little solar system.** It gains a planet with each mission level. Below it, four teaser tiles (Beat, Parade, Ghosts, Universe) preview possible future modes, with a heart to say you'd play it.
+- **The space station is a side stop you can land on.** It sits off to the side of a gap, never on the main path. Rescued astronauts trail behind you on a tether until you land there. Landing pays 5 stardust each, plus a spare rocket for two or more.
+- **The tractor beam belongs to the rocket.** The dashed ring around the next planet looked like a second orbit on every planet, so it is gone. You see the beam only when it is what caught a planet.
+- **Planets talk in sound, not text.** Speech bubbles are gone. A small two-squeak voice plays on some landings, and on every landing during Fever.
+- **Black holes have one rule.** Only the dark core, now ringed in red, swallows you. Swinging hard past one and surviving scores "Slingshot! +3". The bounce players noticed before was either that bend or a shield save.
+- **Asteroids got ember tails** (replacing the old speed lines). Some now wave or drift up and down, but only within the space left between the two orbits, so they never swing into one.
+- **Progress you can see.** A zone bar on the left edge shows where you are and what comes next (unreached zones stay grey). Records (trophy on the home screen) hold lifetime totals, zones found and seven achievements with three stars each.
+- **Long-term goals are cosmetic.** Three legendary rockets (Comet, Star shuttle, Nebula) are earned through lifetime milestones and can't be bought. Upgrades now have four levels and cost more, because they were maxed within a few sessions.
+- **Home screen is quieter.** The legend moved behind an ⓘ icon and the teaser modes behind an "Ideas lab" icon. The hangar is the same next-unlock card on the home and end screens. The hangar preview stays pinned while you scroll.
+- **Removed:** the satellite-train flyby and every planet hat. Flybys fade where they cross a planet, and the satellite never shows next to the station.
 
 ## Ideas backlog, filtered by the principles
 
@@ -114,3 +123,10 @@ These go against the principles:
 - Text tutorials. (5)
 - Abstract currencies such as gems, coins or keys. (3)
 - Long cutscenes that interrupt the flow. (2)
+
+### Parked for later
+- **Seasonal hats.** The party hats, bows and crowns were fun but looked odd year-round. Bring them back for seasons: Santa hats in December, pumpkins for Halloween, a turkey for Thanksgiving.
+- **Weather ideas:** solar wind that pushes everything sideways for a few seconds, a short meteor shower, and auroras on ice planets. Add one only if it doesn't make the game harder to read.
+- **Magnet look.** The mechanic is liked, but a horseshoe magnet doesn't feel cosmic. Same mechanic, new look: a small gravity orb or a comet scoop.
+- **Name.** An "Orbit Hop" already exists on the App Store (a ring-launching one-tap game). Rename before shipping anywhere.
+
