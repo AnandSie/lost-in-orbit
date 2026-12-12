@@ -109,6 +109,11 @@ If it fails two or more of these, it probably doesn't belong.
 - **Crew is visible.** Rescued astronauts float beside the rocket, clear of the flame, at full size. The ones you drop off stay at the station, waving. Landing on the station with no one aboard costs 5 points.
 - **Duck rocket is legendary** (play 100 runs). The hangar's exit button says Back.
 - **Black holes pull matter in.** Specks spiral inward and vanish at the core.
+- **Style pass.** Astronauts are drawn like the planets: soft shading, a backpack, an orange patch, and a face behind the visor. Slow-mo is a little hourglass instead of a clock icon. The spare rocket floats in a warm glow instead of a red ring, which read as a warning.
+- **Calmer end screen.** The score, then one line with your best and any badge, then one row of stats with stardust earned, then missions, the next-unlock card, and Home and Play again. The in-game score no longer shows behind the menu or end screen.
+- **Hangar.** The duck is the ultimate rocket, earned by owning every other one, and sits last. There's no "Owned" or "Flying" text: the yellow border shows what you fly. The tip line is gone.
+- **Levels you can see.** Records starts with a pilot-level track and what each level gives. Tapping the missions card on the home screen opens it.
+- **Fix:** after a crash, your crew no longer appears back where you found them.
 
 ## Ideas backlog, filtered by the principles
 
