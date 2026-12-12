@@ -137,6 +137,9 @@ If it fails two or more of these, it probably doesn't belong.
 - **The camping black hole comes sooner the deeper you go.** It forms after 5 seconds on one planet at the start of a run, shrinking to 1.5 seconds by about planet 70. The pull into it starts slower and speeds up with the run too. Simulated players who wait for a perfect aim lose about a third of their run length to it. That's the point (hurry up), but it's the first knob to turn if it feels harsh.
 - **Everything orbits something.** Stardust and astronauts circle the nearest planet. Planets near a black hole circle that hole. Every other planet loops gently in the same direction as the galaxy. The galaxy turns around a giant black hole just past one edge of the screen: its glow spills in, and the whole starfield slowly wheels around it. Launch-line stardust stays put, since its job is to show a line.
 - **Hole orbits easier to see, softer warning.** Planets circle a black hole about twice as fast (simulated deaths barely changed). The harsh buzz when a hole forms is now a soft low two-note swoop.
+- **A new black hole is always new.** Linger and a brand-new hole grows in beside you with a whoosh. No warning text, no alarm. Holes that were already there never change behaviour. Only the new one pulls on what's around it: your planet falls in, and nearby free planets start circling it. One new hole per planet.
+- Stardust and astronauts fall into black holes more slowly, and the pull of a new hole on your planet starts gentler.
+- The test players now settle for a rougher aim the longer they wait, like people do. With that, the new-hole rule costs about 10–20% of a run.
 
 ## Ideas backlog, filtered by the principles
 

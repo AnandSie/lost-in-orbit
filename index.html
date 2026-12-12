@@ -639,7 +639,7 @@ function movePlanets(dt,g){
     const s=gt*p.spd+p.ph;
     let x=p.bx,y=p.by;
     if(p.ho){const o=p.ho,h=o.h,on=h.y-camY>-H*.3&&h.y-camY<H*1.2; // caught by a black hole: it circles it, and slowly spirals in
-      if(on){o.ang+=o.w*g*(o.fast?3:1);o.t=(o.t||0)+g}if(on)o.d=Math.max(o.min,o.d-(o.fast?Math.min(30,8+topIdx*.3):1.6)*U*g);
+      if(on){o.ang+=o.w*g*(o.fast?3:1);o.t=(o.t||0)+g}if(on)o.d=Math.max(o.min,o.d-(o.fast?Math.min(20,5+topIdx*.2):1.6)*U*g);
       const m=p.r+8*U;p.bx=Math.min(W-m,Math.max(m,h.x+Math.cos(o.ang)*o.d));p.by=h.y+Math.sin(o.ang)*o.d;x=p.bx;y=p.by}
     else if(!p.mv&&p.loop){x+=Math.cos(s*.6)*p.loop;y+=Math.sin(s*.6)*p.loop*galSide}
     else if(p.mv==='slide'){x+=Math.sin(s)*p.amp;y+=Math.cos(s)*Math.min(9*U,p.amp*.25)}else if(p.mv==='bob'){y+=Math.sin(s)*p.amp;x+=Math.cos(s)*7*U}else if(p.mv==='circle'){x+=Math.cos(s)*p.amp;y+=Math.sin(s)*p.amp}
@@ -681,7 +681,7 @@ function update(dt){
     if(s.ufo.h>=1){s.got=true;ufos.push({x:s.x,y:s.ufo.y0-80*U,vx:(s.x<W/2?-1:1)*160*U,l:2,cow:1});pop(s.x,s.y-20*U,'Taken!','#9ff0c0',.95);blip(700,.4,'sine',.07,.4)}}}
   for(const s of gems){if(s.got||s.ufo)continue;const sy=s.y-camY;if(sy<-60||sy>H+60)continue;
     for(const o of holes){const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy)||1,RR=170*U;if(d>RR)continue;
-      s.oc=null;const v=(s.astro?20:38)*U*(1+3*(1-d/RR));s.x+=(dx/d*v-dy/d*v*.7)*g;s.y+=(dy/d*v+dx/d*v*.7)*g;s.vx*=.97;s.vy*=.97;
+      s.oc=null;const v=(s.astro?10:16)*U*(1+2*(1-d/RR));s.x+=(dx/d*v-dy/d*v*.7)*g;s.y+=(dy/d*v+dx/d*v*.7)*g;s.vx*=.97;s.vy*=.97;
       if(d<o.r*.9){s.got=true;for(let i=0;i<10;i++)burst(o.x,o.y,i%2?'#b48cff':'#9fe8ff',.5);if(s.astro){pop(o.x,o.y-30*U,'Lost to the black hole','#d9c8ff',.9);blip(160,.5,'sine',.08,.3)}break}}}
   for(const s of gems){if(s.got||s.ufo)continue;if(s.oc===undefined){s.oc=null;if(!s.line)orbitNear(s)} // launch-line dust stays in its line
     if(s.oc){s.oa+=s.ow*g;s.x=s.oc.x+Math.cos(s.oa)*s.od;s.y=s.oc.y+Math.sin(s.oa)*s.od}}
@@ -693,14 +693,14 @@ function update(dt){
     camT=pl.p.by-H*.66;if(pl.p.iss&&crew>0)dock(pl.p);
     pl.camp=(pl.camp||0)+g;const P=pl.p;
     if(pl.camp>Math.max(1.5,5-topIdx/20)&&!P.iss&&P.idx>0&&state==='play'&&!P.camped){ // patience shrinks the deeper you goP.camped=1; // a black hole opens beside the planet you're camping on
-      let h=holes.find(o=>Math.hypot(o.x-P.bx,o.y-P.by)<300*U);
-      if(!h){const r=16*U,hx=P.bx<W/2?W-r-30*U:r+30*U;h={x:hx,y:P.by-rnd(-30,30)*U,r,m:5.8e6*U**3,t:0,grow:0};holes.push(h)}
-      P.ho=null;capture2hole(h,planets.filter(q=>q!==P));capture2hole(h,[P]);if(P.ho){P.ho.fast=1;P.ho.min=h.r+P.orb+26*U}P.mood='wow';
-      toast={txt:'A black hole is forming. Move on!',l:2.6};blip(330,1.1,'sine',.05,.45);setTimeout(()=>blip(247,.9,'sine',.035,.5),160);shake=4}
+      const r=16*U,sides=P.bx<W/2?[1,-1]:[-1,1];let h=null; // always a brand-new hole; ones already there keep doing what they did
+      for(const sd of sides){const hx=sd>0?W-r-30*U:r+30*U,hy=P.by-rnd(-30,30)*U;if(!holes.some(o=>Math.hypot(o.x-hx,o.y-hy)<150*U)){h={x:hx,y:hy,r,m:5.8e6*U**3,t:0,grow:0};break}}
+      if(h){holes.push(h);
+      P.ho=null;capture2hole(h,planets.filter(q=>q!==P));capture2hole(h,[P]);if(P.ho){P.ho.fast=1;P.ho.min=h.r+P.orb+26*U}P.mood='wow';whoosh();shake=3}}
     if(P.ho&&P.ho.fast&&P.ho.d<=P.ho.min+1){pl.camp=0;P.ho.fast=0;const h=P.ho.h,dx=h.x-pl.x,dy=h.y-pl.y,d=Math.hypot(dx,dy)||1; // pulled out of orbit and in
       pl.st='fly';pl.from=P;pl.t=0;pl.vx=dx/d*VMAX*U;pl.vy=dy/d*VMAX*U;pl.boost=0;pl.close=1e9;pl.bounces=0;pl.bonk=0;pl.wcd=0;pl.sl=null;pl.quick=false}
   }else if(pl.st==='respawn'){
-    pl.rt-=dt;if(pl.rt<=0){pl.st='orbit';pl.a=-Math.PI/2;pl.s=1;pl.dwell=9;pl.camp=0;pl.p.camped=0;pl.turn=99;orbitPos();trail=[];ring(pl.x,pl.y,'#ffffff');blip(660,.15,'triangle',.08,1.5)}
+    pl.rt-=dt;if(pl.rt<=0){pl.st='orbit';pl.a=-Math.PI/2;pl.s=1;pl.dwell=9;pl.camp=0;pl.turn=99;orbitPos();trail=[];ring(pl.x,pl.y,'#ffffff');blip(660,.15,'triangle',.08,1.5)}
   }else if(pl.st==='fly'){
     pl.t+=g;pl.bonk-=g;pl.wcd-=g;
     if(pl.boost>0){pl.boost-=g;const v=Math.hypot(pl.vx,pl.vy)||1,nv=Math.min(VMAX*U,v+(VMAX-VMIN)*U/BOOST*g);pl.vx*=nv/v;pl.vy*=nv/v;
