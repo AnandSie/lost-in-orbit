@@ -119,6 +119,15 @@ If it fails two or more of these, it probably doesn't belong.
 - **Crew physics.** While you orbit, your astronauts swing on the outside, trailing behind like something on a rope. In flight they float beside you. They glide between the two, and restart beside you after a crash.
 - **Difficulty that keeps up with you.** Simulated bots with a maxed tractor beam and laser sight reached about twice as many planets. The beam now helps half as much per level. As your pilot level rises (fully by level 15), gaps get a little wider, planets a little smaller, and asteroids and black holes a little more common.
 - **Settings** (gear on the home screen) has Reset everything, with a second tap to confirm. The missions card on the home screen now reads as a button: "All levels & records ›".
+- **Space station in the flow.** The off-to-the-side rule is gone: the column is too narrow for a real detour. The station now floats in a gap of its own, about the size of a dwarf planet, so landing on it takes aim.
+- **Fix:** an astronaut picked up while circling the station (or pulled in a moment late) now docks right away.
+- **Crew on a real rope.** Astronauts keep their momentum, the rope never stretches, and they never sink into a planet. Circling swings them outward on their own, and turning into an orbit no longer jolts them.
+- **Gravity you can see.** Black holes swallow stardust and astronauts that drift too close, with a spiral in. They tug nearby planets toward them and let go; small planets swing further. Moving planets show a faint track of their path, and size sets how they move: big ones slowly and a little, small ones quickly and further.
+- **UFO raids.** Leave an astronaut waiting about 5 seconds and a saucer may drift in to beam it away over 8 seconds. Grab it first for "Snatched back! +5".
+- **Gravity orb replaces the magnet.** It's a violet point of light. Stardust spirals in, and astronauts drift in slowly.
+- **Wormhole lines never cross a planet.** A pair opens on the side of the middle planet with room, and the exit stays on that side.
+- **Difficulty, corrected.** Upgrades make the game easier for good (tractor beam back to full strength, no pilot-level penalty). Each run keeps getting harder past planet 40: wider gaps, smaller planets, more hazards.
+- The end screen's missions card opens levels and records, like the home screen's.
 
 ## Ideas backlog, filtered by the principles
 
