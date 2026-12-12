@@ -395,7 +395,7 @@ $('mus').classList.toggle('off',!musicOn);
 document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&state==='play')pause();if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
 
 /* ---------- game state ---------- */
-let wallHits=[],planets,gems,holes,pows,rocks,parts,popups,trail,pl,camY,camT,score,state='menu',topIdx,shake,last=0,pendingWorm;
+let galSide=1,wallHits=[],planets,gems,holes,pows,rocks,parts,popups,trail,pl,camY,camT,score,state='menu',topIdx,shake,last=0,pendingWorm;
 let raiders=[],crewPos=null,stations=[],ufos=[],warpFx=null,crewPath=[],nextISS=14,crew=0,crewFx=0,beamFx=null,fly=null,flyAt=4,song=0,livesFx=0,combo,shield,magnet,slow,fever,lives,flash,banner,toast,zone,gt=0,overAt=0,st,lastCause='drift',runFuel;
 const rocket=()=>ROCKETS.find(r=>r.id===hang.rocket)||ROCKETS[0];
 function flameCol(i=0){const r=rocket();return r.fl==='rainbow'||fever>0?`hsl(${(gt*160+i*16)%360} 95% 66%)`:r.fl}
@@ -440,18 +440,21 @@ function makePlanet(idx,prev){
   else if(mv==='bob')amp=rnd(24,38)*U*sf;
   else if(mv==='circle'){amp=Math.min(20*U,x-m,W-m-x);if(amp<8*U)mv=null}
   if(!mv&&(giant||sun)&&idx>2){mv='circle';amp=Math.min(12*U,x-m,W-m-x);if(amp<5*U)mv=null}
+  const loop=!mv&&!rider&&idx>0?rnd(4,7)*U*sf:0;
   const moon=!sun&&!rider&&!tiny&&idx>18&&Math.random()<.22?{a:Math.random()*6.28,dist:orb+28*U,r:7*U,spd:(Math.random()<.5?-1:1)*rnd(.8,1.3)}:null;
   const style=sun?'sun':pick(STYLES);
   const c=sun?SUNC:STYLEC[style]||COLORS[idx%COLORS.length];
   const d=[];for(let k=0;k<12;k++)d.push(Math.random());
   const hub=style==='earth'&&!moon&&Math.random()<.5?{a:Math.random()*6.3,spd:(Math.random()<.5?-1:1)*.7}:null;
   return {idx,x,bx:x,y:by,by,r,orb,ell,c,kind:sun?'sun':style,tiny,giant,mood:idx===0?'happy':pick(MOODS),hat:null,d,hub,
-    mv,amp,spd:(rnd(.7,1.2)+lvl*.4)*sf*(giant||sun?.35:1),ph:Math.random()*6,moon,blink:Math.random()*4,happy:0,rot:Math.random()*6,sq:0,seen:false,
+    loop,mv,amp,spd:(rnd(.7,1.2)+lvl*.4)*sf*(giant||sun?.35:1),ph:Math.random()*6,moon,blink:Math.random()*4,happy:0,rot:Math.random()*6,sq:0,seen:false,
     wx:sun||rider||style==='lava'?null:Math.random()<.2?'storm':null,zap:rnd(1,4),zf:0,za:0};
 }
 function clearAt(x,y,d=48){return !gems.some(o=>Math.hypot(o.x-x,o.y-y)<d*U)&&!pows.some(o=>Math.hypot(o.x-x,o.y-y)<d*U)}
 function spot(x,y){for(let k=0;k<8;k++){if(clearAt(x,y))return x;x=Math.min(W-30,Math.max(30,x+(k%2?1:-1)*(k+1)*28*U))}return null}
-function addDust(x,y,drift){x=spot(x,y);if(x==null)return;gems.push({x,y,t:Math.random()*6,astro:false,vx:drift?rnd(-14,14)*U:0,vy:drift?rnd(-6,6)*U:0,rot:Math.random()*6,spin:rnd(-1.2,1.2)})}
+function orbitNear(s){let best=null,bd=1e9;for(const q of planets){if(q.iss)continue;const d=Math.hypot(s.x-q.bx,s.y-q.by);if(d<bd){bd=d;best=q}}
+  if(!best||bd>300*U)return;s.oc=best;s.od=Math.max(bd,best.orb+16*U);s.oa=Math.atan2(s.y-best.by,s.x-best.bx);s.ow=galSide*Math.min(.3,.35*(60*U/s.od)**1.5)*(s.astro?.7:1);s.vx=s.vy=0}
+function addDust(x,y,drift){x=spot(x,y);if(x==null)return;gems.push({x,y,t:Math.random()*6,astro:false,line:!drift,vx:drift?rnd(-14,14)*U:0,vy:drift?rnd(-6,6)*U:0,rot:Math.random()*6,spin:rnd(-1.2,1.2)})}
 function mouthX(a,b,y){for(let k=0;k<12;k++){const x=rnd(50,W-50)*1;if(Math.hypot(x-a.bx,y-a.by)>a.orb+(a.mv?70:40)*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+(b.mv?70:40)*U)return x}return W/2}
 function mouthAt(a,b,y,ok){for(let k=0;k<30;k++){const x=rnd(50,W-50);if(Math.hypot(x-a.bx,y-a.by)>a.orb+(a.mv?70:40)*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+(b.mv?70:40)*U&&ok(x))return x}return null}
 function capture2hole(h,list){ // planets near a black hole fall into orbit around it, all turning the same way
@@ -513,6 +516,7 @@ function fuelPath(p){
   }
 }
 function reset(){
+  galSide=Math.random()<.5?-1:1;
   planets=[];gems=[];holes=[];pows=[];rocks=[];parts=[];popups=[];trail=[];pendingWorm=null;wallHits=[];stations=[];ufos=[];raiders=[];warpFx=null;crewPath=[];crewPos=null;nextISS=rnd(12,16)|0;crew=0;crewFx=0;beamFx=null;
   score=0;topIdx=0;shake=0;combo=0;shield=upg('shield')>0;magnet=0;slow=0;fever=0;lives=LIVES+upg('life');flash=0;banner=null;toast=null;zone=0;runFuel=0;
   st={hops:0,combo:0,perfect:0,astro:0,iss:0,sun:0,dust:0,score:0,bank:0,close:0,fever:0,power:0,ring:0,tiny:0,worm:0};
@@ -635,8 +639,9 @@ function movePlanets(dt,g){
     const s=gt*p.spd+p.ph;
     let x=p.bx,y=p.by;
     if(p.ho){const o=p.ho,h=o.h,on=h.y-camY>-H*.3&&h.y-camY<H*1.2; // caught by a black hole: it circles it, and slowly spirals in
-      if(on){o.ang+=o.w*g*(o.fast?3:1);o.t=(o.t||0)+g}if(on)o.d=Math.max(o.min,o.d-(o.fast?14:1.6)*U*g);
+      if(on){o.ang+=o.w*g*(o.fast?3:1);o.t=(o.t||0)+g}if(on)o.d=Math.max(o.min,o.d-(o.fast?Math.min(30,8+topIdx*.3):1.6)*U*g);
       const m=p.r+8*U;p.bx=Math.min(W-m,Math.max(m,h.x+Math.cos(o.ang)*o.d));p.by=h.y+Math.sin(o.ang)*o.d;x=p.bx;y=p.by}
+    else if(!p.mv&&p.loop){x+=Math.cos(s*.6)*p.loop;y+=Math.sin(s*.6)*p.loop*galSide}
     else if(p.mv==='slide'){x+=Math.sin(s)*p.amp;y+=Math.cos(s)*Math.min(9*U,p.amp*.25)}else if(p.mv==='bob'){y+=Math.sin(s)*p.amp;x+=Math.cos(s)*7*U}else if(p.mv==='circle'){x+=Math.cos(s)*p.amp;y+=Math.sin(s)*p.amp}
     p.x=x;p.y=y;
     if(p.moon)p.moon.a+=p.moon.spd*g;
@@ -670,14 +675,16 @@ function update(dt){
     if(s.raid>5&&!raiders.some(r=>r.s===s)){raiders.push({s,x:s.x<W/2?W+40*U:-40*U,y:s.y-80*U});blip(520,.5,'sine',.05,.6)}}
   for(const r of raiders){const s=r.s;if(s.got){ufos.push({x:r.x,y:r.y,vx:(r.x<W/2?-1:1)*180*U,l:2});r.done=1;continue}
     const dx=s.x-r.x;r.y+=(s.y-80*U-r.y)*Math.min(1,dt*3);r.x+=Math.sign(dx)*Math.min(Math.abs(dx),75*U*dt);
-    if(Math.abs(dx)<3*U){s.ufo={y0:s.y,h:0};s.vx=s.vy=0;r.done=1}}
+    if(Math.abs(dx)<3*U){s.oc=null;s.ufo={y0:s.y,h:0};s.vx=s.vy=0;r.done=1}}
   raiders=raiders.filter(r=>!r.done);
   for(const s of gems){if(!s.ufo||s.got)continue;const sy=s.y-camY;if(sy>0&&sy<H&&state==='play'){s.ufo.h+=dt/8;s.y=s.ufo.y0-58*U*Math.min(1,s.ufo.h);
     if(s.ufo.h>=1){s.got=true;ufos.push({x:s.x,y:s.ufo.y0-80*U,vx:(s.x<W/2?-1:1)*160*U,l:2,cow:1});pop(s.x,s.y-20*U,'Taken!','#9ff0c0',.95);blip(700,.4,'sine',.07,.4)}}}
   for(const s of gems){if(s.got||s.ufo)continue;const sy=s.y-camY;if(sy<-60||sy>H+60)continue;
     for(const o of holes){const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy)||1,RR=170*U;if(d>RR)continue;
-      const v=(s.astro?20:38)*U*(1+3*(1-d/RR));s.x+=(dx/d*v-dy/d*v*.7)*g;s.y+=(dy/d*v+dx/d*v*.7)*g;s.vx*=.97;s.vy*=.97;
+      s.oc=null;const v=(s.astro?20:38)*U*(1+3*(1-d/RR));s.x+=(dx/d*v-dy/d*v*.7)*g;s.y+=(dy/d*v+dx/d*v*.7)*g;s.vx*=.97;s.vy*=.97;
       if(d<o.r*.9){s.got=true;for(let i=0;i<10;i++)burst(o.x,o.y,i%2?'#b48cff':'#9fe8ff',.5);if(s.astro){pop(o.x,o.y-30*U,'Lost to the black hole','#d9c8ff',.9);blip(160,.5,'sine',.08,.3)}break}}}
+  for(const s of gems){if(s.got||s.ufo)continue;if(s.oc===undefined){s.oc=null;if(!s.line)orbitNear(s)} // launch-line dust stays in its line
+    if(s.oc){s.oa+=s.ow*g;s.x=s.oc.x+Math.cos(s.oa)*s.od;s.y=s.oc.y+Math.sin(s.oa)*s.od}}
   for(const s of gems){if(s.vx||s.vy){s.x+=s.vx*g;s.y+=s.vy*g;if(s.x<20||s.x>W-20)s.vx*=-1}s.rot+=s.spin*g}
   for(let i=0;i<gems.length;i++){const a=gems[i];if(a.got)continue;for(const b of gems.slice(i+1).concat(pows)){if(b.got)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||1;if(d<40*U){const k=(40*U-d)*.04;a.x+=dx/d*k;a.y+=dy/d*k;if(!b.type){b.x-=dx/d*k;b.y-=dy/d*k}}}} // drifting pickups nudge apart
   if(pl.st==='orbit'){
@@ -685,7 +692,7 @@ function update(dt){
     const [tx,ty]=orbTan(pl.p,pl.a,pl.dir);turnTo(Math.atan2(ty,tx),dt*14);
     camT=pl.p.by-H*.66;if(pl.p.iss&&crew>0)dock(pl.p);
     pl.camp=(pl.camp||0)+g;const P=pl.p;
-    if(pl.camp>10&&!P.iss&&P.idx>0&&state==='play'&&!P.camped){P.camped=1; // a black hole opens beside the planet you're camping on
+    if(pl.camp>Math.max(1.5,5-topIdx/20)&&!P.iss&&P.idx>0&&state==='play'&&!P.camped){ // patience shrinks the deeper you goP.camped=1; // a black hole opens beside the planet you're camping on
       let h=holes.find(o=>Math.hypot(o.x-P.bx,o.y-P.by)<300*U);
       if(!h){const r=16*U,hx=P.bx<W/2?W-r-30*U:r+30*U;h={x:hx,y:P.by-rnd(-30,30)*U,r,m:5.8e6*U**3,t:0,grow:0};holes.push(h)}
       P.ho=null;capture2hole(h,planets.filter(q=>q!==P));capture2hole(h,[P]);if(P.ho){P.ho.fast=1;P.ho.min=h.r+P.orb+26*U}P.mood='wow';
@@ -737,7 +744,7 @@ function update(dt){
       if(s.got)continue;
       const d=Math.hypot(pl.x-s.x,pl.y-s.y);
       const mR=(170+upg('magnet')*25)*U;
-      const RR=magnet>0?mR:110*U;if((magnet>0||fever>0)&&d<RR&&d>1){const f=1-d/RR,vr=(70+300*f)*U*(s.astro?.3:1),vt=vr*.9*(d/RR),ux=(pl.x-s.x)/d,uy=(pl.y-s.y)/d; // pulled in on a spiral
+      const RR=magnet>0?mR:110*U;if((magnet>0||fever>0)&&d<RR&&d>1){s.oc=null;const f=1-d/RR,vr=(70+300*f)*U*(s.astro?.3:1),vt=vr*.9*(d/RR),ux=(pl.x-s.x)/d,uy=(pl.y-s.y)/d; // pulled in on a spiral
         s.x+=(ux*vr-uy*vt)*g;s.y+=(uy*vr+ux*vt)*g;if(s.raid!=null)s.raid=Math.min(s.raid,0)}
       if(d<(s.astro?26:21)*U){s.got=true;
         if(s.astro&&s.ufo){addScore(5);pop(s.x,s.y-40*U,'Snatched back! +5','#9ff0c0',1);ufos.push({x:s.x,y:s.ufo.y0-80*U,vx:(s.x<W/2?-1:1)*200*U,l:2})}
@@ -1139,9 +1146,11 @@ function draw(){
   const n1=cx.createRadialGradient(SW*.2,H*.25,0,SW*.2,H*.25,Math.max(SW,H*.6)*.9);n1.addColorStop(0,rgb(zc.a,.45));n1.addColorStop(1,rgb(zc.a,0));cx.fillStyle=n1;cx.fillRect(0,0,SW,H);
   const n2=cx.createRadialGradient(SW*.9,H*.85,0,SW*.9,H*.85,Math.max(SW,H*.6)*.8);n2.addColorStop(0,rgb(zc.b,.38));n2.addColorStop(1,rgb(zc.b,0));cx.fillStyle=n2;cx.fillRect(0,0,SW,H);
   if(fever>0){cx.fillStyle=`hsla(${(t*90)%360},90%,60%,${.07+.04*Math.sin(t*9)})`;cx.fillRect(0,0,SW,H)}
+  const gx=galSide>0?SW+H*.55:-H*.55,gy=H*.5,ga=gt*.012*galSide,gc=Math.cos(ga),gs=Math.sin(ga);
+  if(state!=='menu'){const gg=cx.createRadialGradient(gx,gy,0,gx,gy,H*.95);gg.addColorStop(0,'rgba(255,214,160,.22)');gg.addColorStop(.45,'rgba(200,140,255,.08)');gg.addColorStop(1,'rgba(200,140,255,0)');cx.fillStyle=gg;cx.fillRect(0,0,SW,H)}
   for(const s of bg){
-    const y=((s.y*H-camY*s.z*.4)%H+H)%H;cx.globalAlpha=.35+.35*Math.sin(t*1.5+s.t);
-    cx.fillStyle='#fff4ea';cx.fillRect(s.x*SW,y,s.s,fever>0?s.s*4:s.s);
+    let x=s.x*SW,y=((s.y*H-camY*s.z*.4)%H+H)%H;if(state!=='menu'){const dx=x-gx,dy=y-gy;x=((gx+dx*gc-dy*gs)%SW+SW)%SW;y=((gy+dx*gs+dy*gc)%H+H)%H}
+    cx.globalAlpha=.35+.35*Math.sin(t*1.5+s.t);cx.fillStyle='#fff4ea';cx.fillRect(x,y,s.s,fever>0?s.s*4:s.s);
   }
   cx.globalAlpha=1;
   if(OX>0){ // wide screen: dim the space beside the column and show its force-field walls; world glow still spills over them

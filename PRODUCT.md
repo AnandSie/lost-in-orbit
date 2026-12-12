@@ -134,6 +134,8 @@ If it fails two or more of these, it probably doesn't belong.
 - **Everything orbits.** Moving planets loop on small ellipses instead of sliding back and forth. Giants and suns drift on slow little orbits. Planets near a black hole circle it, all turning the same way, and slowly spiral in. The orbit shows as a faint arc.
   - The first try moved them too fast: simulated hole deaths tripled, because paths swung over the hole. Now they turn about a degree a second, only while on screen, which keeps hole deaths close to before.
 - **Linger and it eats you.** Stay 10 seconds on one planet and a black hole forms beside it. Your planet starts falling in, and if you're still there when it gets close, you're pulled out of orbit and in.
+- **The camping black hole comes sooner the deeper you go.** It forms after 5 seconds on one planet at the start of a run, shrinking to 1.5 seconds by about planet 70. The pull into it starts slower and speeds up with the run too. Simulated players who wait for a perfect aim lose about a third of their run length to it. That's the point (hurry up), but it's the first knob to turn if it feels harsh.
+- **Everything orbits something.** Stardust and astronauts circle the nearest planet. Planets near a black hole circle that hole. Every other planet loops gently in the same direction as the galaxy. The galaxy turns around a giant black hole just past one edge of the screen: its glow spills in, and the whole starfield slowly wheels around it. Launch-line stardust stays put, since its job is to show a line.
 
 ## Ideas backlog, filtered by the principles
 
