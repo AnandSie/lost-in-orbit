@@ -87,6 +87,18 @@ summary::-webkit-details-marker{display:none}
 #mus{position:fixed;z-index:6;right:calc(var(--ox,0px) + env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 14px);
   width:44px;height:44px;border-radius:50%;border:0;background:#00000066;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 #mus svg{width:22px;height:22px}
+#pause{position:fixed;z-index:6;left:calc(var(--ox,0px) + env(safe-area-inset-left) + 14px);bottom:calc(env(safe-area-inset-bottom) + 14px);
+  width:44px;height:44px;border-radius:50%;border:0;background:#00000066;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+#pause[hidden]{display:none}#pause svg{width:20px;height:20px}
+#paused{background:#0b0618d9;z-index:5}#paused .ico{width:24px;height:24px}
+.promo{display:flex;align-items:center;gap:12px;margin-top:14px;padding:8px 16px 8px 8px;min-height:68px;width:min(310px,86vw);border-radius:20px;background:#ffffff14;border:2px solid #ffffff30;color:var(--ink);font:700 17px Fredoka,system-ui,sans-serif;cursor:pointer;text-align:left}
+.promo canvas{width:56px;height:56px;flex:none;border-radius:14px;background:#00000040}
+.promo .pt{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.promo .bar{height:8px;border-radius:4px;background:#ffffff1f;overflow:hidden}.promo .bar i{display:block;height:100%;width:0;background:var(--fuel);border-radius:4px}
+.promo .pv{font-size:14px;opacity:.85;display:flex;align-items:center;gap:5px;font-weight:600}.promo .chev{font-size:26px;opacity:.6;line-height:1}
+.promo.ready{border-color:#ffc94a;box-shadow:0 0 0 4px #ffc94a2a,0 0 24px #ffc94a55;animation:pr 1.4s ease-in-out infinite}.promo.ready .bar i{background:#ffc94a}.promo.ready .chev{color:#ffc94a;opacity:1}
+@keyframes pr{50%{box-shadow:0 0 0 7px #ffc94a1c,0 0 32px #ffc94a88}}
+@media(prefers-reduced-motion:reduce){.promo.ready{animation:none}}
 #mus.off .on{display:none}#mus:not(.off) .off{display:none}
 @media(max-height:700px){h1{font-size:40px}.card p{font-size:14px}.label{margin-top:8px}.big{font-size:56px}.mi{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
@@ -103,7 +115,7 @@ summary::-webkit-details-marker{display:none}
   <details><summary>What's what</summary>
     <div class="legend">
       <span><i style="background:#9fe8ff"></i>Stardust</span><span><i style="background:#f4f4f8"></i>Astronaut +5</span><span><i style="background:#ffd23f"></i>Sun +5</span>
-      <span><i style="background:#5bc0ff"></i>Shield</span><span><i style="background:#b48cff"></i>Slow-mo</span>
+      <span><i style="background:#5bc0ff"></i>Shield</span><span><i style="background:#ff6b8a"></i>Magnet</span><span><i style="background:#b48cff"></i>Slow-mo</span>
       <span><i style="background:#ff4d6d"></i>Spare rocket</span><span><i style="background:#c77dff"></i>Time warp +3</span><span><i style="background:#3ad1ff;box-shadow:0 0 0 2px #ff9f1c"></i>Wormhole</span>
       <span><i style="background:#000;box-shadow:0 0 0 2px #b48cff"></i>Black hole</span><span><i style="background:#8a7a8f"></i>Asteroid</span><span><i style="background:#d9d4e6"></i>Moon: bonk!</span>
     </div>
@@ -125,7 +137,7 @@ summary::-webkit-details-marker{display:none}
   </div>
   <div class="earn" aria-label="Stardust earned"><i class="sd"></i><span id="earned">+0</span></div>
   <div class="missions" id="mOver"></div>
-  <div class="row"><button class="btn2" id="hangBtn2" aria-label="Hangar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l-3.5 4.5H8zM17 14l3.5 4.5H16z" fill="#b8392c"/><path d="M12 1.5c3.2 2.3 5 6.2 5 10.5l-1.6 5.5H8.6L7 12c0-4.3 1.8-8.2 5-10.5z" fill="#ff6b5b"/><circle cx="12" cy="10" r="2.3" fill="#3ad1ff" stroke="#fff4ea" stroke-width="1"/><path d="M9.5 18.5h5L12 23z" fill="#ffc94a"/></svg><i class="sd"></i><b id="fuelO">0</b></button></div>
+  <div class="row"><button class="promo" id="hangBtn2" aria-label="Hangar: next unlock"><canvas id="promoC" width="112" height="112"></canvas><span class="pt"><b id="promoN"></b><span class="bar"><i id="promoBar"></i></span><span class="pv"><i class="sd"></i><span id="promoV"></span></span></span><span class="chev">›</span></button></div>
   <button class="btn" id="again">Play again</button>
 </div>
 
@@ -141,6 +153,11 @@ summary::-webkit-details-marker{display:none}
   <p class="tip">Collect stardust while you fly and finish missions.</p>
 </div>
 
+<div class="card" id="paused" hidden>
+  <div class="missions" id="mPause"></div>
+  <div class="row"><button class="btn2" id="homeBtn" aria-label="Back to menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5V20h4.5v-5h3v5H18v-9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button><button class="btn" id="resume">Resume</button></div>
+</div>
+<button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></svg></button>
 <button id="mus" aria-label="Music on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><line class="off" x1="3" y1="3" x2="21" y2="21"/></svg></button>
 
 <script>
@@ -153,7 +170,7 @@ const COLORS=[['#ff6b5b','#c94336'],['#4fd1a5','#2a9a78'],['#ffc94a','#d39a1e'],
 const STYLEC={ice:['#c7ecff','#8fd0f0'],lava:['#4a2a3a','#ff7b2e'],earth:['#4f9dff','#4fd1a5'],spot:['#e8a87c','#c44536'],donut:['#e7b07a','#ff8fc7']};
 const STYLES=['crater','stripe','crater','stripe','ice','lava','earth','spot','donut','earth'];
 const MOODS=['happy','happy','sleepy','grumpy','shy','cyclops','silly','wow'];
-const HATS=['hat','bow','crown','antenna'];
+const HATS=['hat','bow','crown'];
 const SUNC=['#ffd23f','#ff9f1c'];
 const ZONES=[
   {n:'Candy Nebula',bg:'#1b1030',a:'#3a1a5a',b:'#0f4a5a'},
@@ -171,12 +188,12 @@ const ROCKETS=[
 const UPG=[
   {id:'beam',n:'Tractor beam',d:'Catch planets from further away',cost:[100,250,500]},
   {id:'laser',n:'Laser sight',d:'Longer aiming line',cost:[80,200,400]},
-  {id:'magnet',n:'Stardust scoop',d:'Grab stardust from further away',cost:[100,250,500]},
+  {id:'magnet',n:'Strong magnet',d:'Magnet lasts longer and pulls from further',cost:[100,250,500]},
   {id:'life',n:'Spare rocket',d:'Start every run with one more rocket',cost:[400,1000]},
   {id:'shield',n:'Starter shield',d:'Start every run with a shield',cost:[600]}];
 const POW={shield:{c:'#5bc0ff',dur:0},magnet:{c:'#ff6b8a',dur:8},slow:{c:'#b48cff',dur:5},heart:{c:'#ff4d6d',dur:0},warp:{c:'#c77dff',dur:0},worm:{c:'#3ad1ff',dur:0}};
 const NOTES=[523,587,659,784,880,1047,1175,1319,1568];
-const HR=390,QUICK=2.0,LIVES=3,MAXL=6,BOOST=.35,VMIN=500,VMAX=620;
+const HR=390,QUICK=11,LIVES=3,MAXL=6,BOOST=.35,VMIN=500,VMAX=620;
 const CAUSE={drift:'Drifted off into space',hole:'Swallowed by a black hole',rock:'Smashed by an asteroid',crash:'Crashed into a planet'};
 const MT={
   hops:{v:[12,20,30,45],d:n=>`Reach ${n} planets`},
@@ -296,11 +313,11 @@ function setMusic(on){musicOn=on;$('mus').classList.toggle('off',!on);try{localS
   if(mg)mg.gain.setTargetAtTime(on?.2:0,ac.currentTime,.08)}
 $('mus').addEventListener('click',e=>{e.stopPropagation();initAudio();setMusic(!musicOn)});
 $('mus').classList.toggle('off',!musicOn);
-document.addEventListener('visibilitychange',()=>{last=0;if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&state==='play')pause();if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
 
 /* ---------- game state ---------- */
 let wallHits=[],planets,gems,holes,pows,rocks,parts,popups,trail,pl,camY,camT,score,state='menu',topIdx,shake,last=0,pendingWorm;
-let livesFx=0,combo,shield,magnet,slow,fever,lives,flash,banner,toast,zone,gt=0,overAt=0,st,lastCause='drift',runFuel;
+let nova=null,novaAt=8,livesFx=0,combo,shield,magnet,slow,fever,lives,flash,banner,toast,zone,gt=0,overAt=0,st,lastCause='drift',runFuel;
 const rocket=()=>ROCKETS.find(r=>r.id===hang.rocket)||ROCKETS[0];
 function flameCol(i=0){const r=rocket();return r.fl==='rainbow'||fever>0?`hsl(${(gt*160+i*16)%360} 95% 66%)`:r.fl}
 
@@ -343,13 +360,13 @@ function makePlanet(idx,prev){
   if(mv==='slide'){const want=(30+Math.min(idx,40)*1.6)*U;amp=Math.min(want,x-m,W-m-x);if(amp<14*U){x=W/2;amp=Math.min(want,W/2-m)}if(amp<14*U)mv=null}
   else if(mv==='bob')amp=rnd(14,22)*U;
   else if(mv==='circle'){amp=Math.min(20*U,x-m,W-m-x);if(amp<8*U)mv=null}
-  const moon=!sun&&!rider&&!tiny&&idx>18&&Math.random()<.22?{a:Math.random()*6.28,dist:orb+8*U,r:6*U,spd:(Math.random()<.5?-1:1)*rnd(.8,1.3)}:null;
+  const moon=!sun&&!rider&&!tiny&&idx>18&&Math.random()<.22?{a:Math.random()*6.28,dist:orb+28*U,r:7*U,spd:(Math.random()<.5?-1:1)*rnd(.8,1.3)}:null;
   const style=sun?'sun':pick(STYLES);
   const c=sun?SUNC:STYLEC[style]||COLORS[idx%COLORS.length];
   const d=[];for(let k=0;k<12;k++)d.push(Math.random());
   return {idx,x,bx:x,y:by,by,r,orb,ell,c,kind:sun?'sun':style,tiny,giant,mood:idx===0?'happy':pick(MOODS),hat:!sun&&Math.random()<.22?pick(HATS):null,d,
     mv,amp,spd:rnd(.7,1.4)+lvl*.5,ph:Math.random()*6,moon,blink:Math.random()*4,happy:0,rot:Math.random()*6,sq:0,seen:false,
-    wx:sun||rider?null:(()=>{const w=Math.random();return w<.16?'storm':w<.45?'clouds':null})(),zap:rnd(1,4),zf:0,za:0};
+    wx:sun||rider||style==='lava'?null:Math.random()<.2?'storm':null,zap:rnd(1,4),zf:0,za:0};
 }
 function addDust(x,y,drift){gems.push({x,y,t:Math.random()*6,astro:false,vx:drift?rnd(-14,14)*U:0,vy:drift?rnd(-6,6)*U:0,rot:Math.random()*6,spin:rnd(-1.2,1.2)})}
 function makeExtras(a,b){
@@ -361,7 +378,7 @@ function makeExtras(a,b){
   }else if(i>6&&Math.random()<.08){
     const o={x:rnd(50,W-50),y:my,type:'worm',out:false,t:0,got:false};pows.push(o);pendingWorm=o;
   }else if(i>3&&Math.random()<.18){
-    const type=pick(['shield','shield','shield','slow','slow','heart','heart']);
+    const type=pick(['shield','shield','magnet','magnet','slow','slow','heart','heart']);
     const t=rnd(.4,.6);pows.push({x:Math.min(W-30,Math.max(30,a.bx+(b.bx-a.bx)*t+rnd(-60,60)*U)),y:a.by+(b.by-a.by)*t,type,t:Math.random()*6,got:false});
   }else if(i>7&&Math.random()<.09){
     pows.push({x:rnd(50,W-50),y:my,type:'warp',t:0,got:false,from:a.idx});
@@ -378,9 +395,7 @@ function makeExtras(a,b){
     const off=rnd(95,135)*U*(Math.random()<.5?-1:1);
     const x=mx-dy/L*off,y=my+dx/L*off,r=rnd(13,17)*U;
     if(x>r+20&&x<W-r-20&&Math.hypot(x-a.bx,y-a.by)>a.orb+70*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+70*U)
-{const h={x,y,r,m:5.8e6*U**3,t:Math.random()*6};holes.push(h);
-        const n=3,a0=Math.random()*6.283,sp=(Math.random()<.5?-1:1)*rnd(.9,1.3); // a disk of stardust circling the hole: risky, rewarding
-        for(let k=0;k<n;k++)gems.push({x,y,t:Math.random()*6,astro:false,vx:0,vy:0,rot:Math.random()*6,spin:0,hole:h,ha:a0+k*6.283/n,hr:r*3.3,hs:sp})}
+holes.push({x,y,r,m:5.8e6*U**3,t:Math.random()*6});
   }
 }
 /* a row of stardust along a real launch line: tangent to this orbit, pointing at the next planet's centre */
@@ -405,7 +420,7 @@ function reset(){
   st={hops:0,combo:0,perfect:0,astro:0,sun:0,dust:0,score:0,bank:0,close:0,fever:0,power:0,ring:0,tiny:0,worm:0};
   const p0=makePlanet(0,null);Object.assign(p0,{x:W/2,bx:W/2,y:H*.68,by:H*.68,mv:null,ell:null,moon:null,tiny:false,giant:false,hat:null,kind:'crater',c:COLORS[0],r:30*U,orb:60*U});planets.push(p0);
   for(let i=1;i<8;i++){const p=makePlanet(i,planets[i-1]);planets.push(p);makeExtras(planets[i-1],p)}
-  pl={st:'orbit',p:p0,a:-Math.PI/2,dir:1,s:1,x:0,y:0,vx:0,vy:0,t:0,dwell:9,quick:false,close:1e9,bounces:0,bonk:0,wcd:0,rt:0,ang:0,boost:0};
+  pl={st:'orbit',p:p0,a:-Math.PI/2,dir:1,s:1,x:0,y:0,vx:0,vy:0,t:0,dwell:9,turn:99,quick:false,close:1e9,bounces:0,bonk:0,wcd:0,rt:0,ang:0,boost:0};
   camY=camT=0;scoreEl.textContent='0';
   fuelPath(p0);
 }
@@ -414,7 +429,7 @@ function spin(){return 2.3+Math.min(score,100)*.018}
 function launch(){
   if(pl.st!=='orbit')return;
   const sp=VMIN*U,[tx,ty]=orbTan(pl.p,pl.a,pl.dir); // leaves slower, then the engine burns up to full speed
-  pl.vx=tx*sp;pl.vy=ty*sp;pl.boost=BOOST;shake=Math.max(shake,2.5);whoosh();pl.st='fly';pl.from=pl.p;pl.t=0;pl.quick=pl.dwell<QUICK;pl.close=1e9;pl.bounces=0;pl.bonk=0;pl.wcd=0;pl.rode=!!pl.p.ell;
+  pl.vx=tx*sp;pl.vy=ty*sp;pl.boost=BOOST;shake=Math.max(shake,2.5);whoosh();pl.st='fly';pl.from=pl.p;pl.t=0;pl.quick=pl.turn<QUICK;pl.close=1e9;pl.bounces=0;pl.bonk=0;pl.wcd=0;pl.rode=!!pl.p.ell;
   blip(520,.12,'triangle',.07,1.8);
   for(let i=0;i<14;i++)burst(pl.x-tx*10*U,pl.y-ty*10*U,flameCol(i),.6);
 }
@@ -434,7 +449,7 @@ function capture(p,warped){
   const sp=Math.hypot(pl.vx,pl.vy)||1,rx=pl.x-p.x,ry=pl.y-p.y;
   const perp=Math.abs(rx*pl.vy/sp-ry*pl.vx/sp);
   [pl.a,pl.s]=orbLocal(p,pl.x,pl.y);pl.dir=(rx*pl.vy-ry*pl.vx)>0?1:-1;
-  pl.st='orbit';pl.p=p;pl.dwell=0;p.happy=1.2;p.sq=1;
+  pl.st='orbit';pl.p=p;pl.dwell=0;pl.turn=0;p.happy=1.2;p.sq=1;
   if(p.idx>topIdx){
     const skip=p.idx-topIdx;topIdx=p.idx;st.hops++;
     combo=pl.quick?combo+1:1;st.combo=Math.max(st.combo,combo);
@@ -471,13 +486,15 @@ function wormhole(o){
   const e=o.link;if(!e)return;
   ring(pl.x,pl.y,POW.worm.c);for(let i=0;i<16;i++)burst(pl.x,pl.y,POW.worm.c,1);
   pl.x=e.x;pl.y=e.y;pl.wcd=.5;pl.t=0;trail=[];
+  const T=planets.filter(q=>q.idx>topIdx&&q.y<e.y-30*U).sort((a,b)=>a.idx-b.idx)[0]; // the exit aims you at the next planet
+  if(T){const dx=T.x-e.x,dy=T.y-e.y,d=Math.hypot(dx,dy)||1,v=VMAX*U;pl.vx=dx/d*v;pl.vy=dy/d*v;pl.boost=0;pl.ang=Math.atan2(dy,dx)}
   camT=camY=e.y-H*.5;flash=.9;shake=6;st.worm++;addScore(2);
   pop(e.x,e.y-26*U,'Wormhole! +2','#ff9f1c',1.05);ring(e.x,e.y,'#ff9f1c');for(let i=0;i<16;i++)burst(e.x,e.y,'#ff9f1c',1);
   blip(900,.35,'sine',.1,.3);setTimeout(()=>blip(300,.3,'sine',.1,3),120);
 }
 function die(cause){
   if(shield){
-    shield=false;flash=.8;shake=8;pl.st='orbit';pl.dwell=9;combo=0;
+    shield=false;flash=.8;shake=8;pl.st='orbit';pl.dwell=9;pl.turn=99;combo=0;
     [pl.a,pl.s]=orbLocal(pl.p,pl.x,pl.y);pl.s=Math.min(pl.s,2);
     pop(pl.p.x,pl.p.y-pl.p.orb-14*U,'Saved!',POW.shield.c);ring(pl.p.x,pl.p.y,POW.shield.c);
     chord([880,660,880],.15,'square',.05);return;
@@ -503,7 +520,7 @@ function gameOver(){
   saveHang();
   $('earned').textContent='+'+runFuel;
   $('lvlup').textContent=lvl;
-  renderMissions($('mStart'));updateFuel();state='over';overAt=performance.now();$('over').hidden=false;
+  renderMissions($('mStart'));updateFuel();renderPromo();$('pause').hidden=true;state='over';overAt=performance.now();$('over').hidden=false;
 }
 
 function movePlanets(dt,g){
@@ -527,13 +544,13 @@ function update(dt){
   movePlanets(dt,g);
   for(const h of holes)h.t+=dt;
   for(const r of rocks){r.x+=r.vx*g;r.rot+=r.spin*g;if(r.x<-40)r.x=W+40;if(r.x>W+40)r.x=-40}
-  for(const s of gems){if(s.hole){s.ha+=s.hs*g;s.x=s.hole.x+Math.cos(s.ha)*s.hr;s.y=s.hole.y+Math.sin(s.ha)*s.hr*.55}else if(s.vx||s.vy){s.x+=s.vx*g;s.y+=s.vy*g;if(s.x<20||s.x>W-20)s.vx*=-1}s.rot+=s.spin*g}
+  for(const s of gems){if(s.vx||s.vy){s.x+=s.vx*g;s.y+=s.vy*g;if(s.x<20||s.x>W-20)s.vx*=-1}s.rot+=s.spin*g}
   if(pl.st==='orbit'){
-    pl.a+=pl.dir*spin()*g*(pl.p.ell?.85:1);pl.dwell+=g;pl.s+=(1-pl.s)*Math.min(1,dt*9);orbitPos();
+    {const da=spin()*g*(pl.p.ell?.85:1);pl.a+=pl.dir*da;pl.turn+=da}pl.dwell+=g;pl.s+=(1-pl.s)*Math.min(1,dt*9);orbitPos();
     const [tx,ty]=orbTan(pl.p,pl.a,pl.dir);turnTo(Math.atan2(ty,tx),dt*14);
     camT=pl.p.by-H*.66;
   }else if(pl.st==='respawn'){
-    pl.rt-=dt;if(pl.rt<=0){pl.st='orbit';pl.a=-Math.PI/2;pl.s=1;pl.dwell=9;orbitPos();trail=[];ring(pl.x,pl.y,'#ffffff');blip(660,.15,'triangle',.08,1.5)}
+    pl.rt-=dt;if(pl.rt<=0){pl.st='orbit';pl.a=-Math.PI/2;pl.s=1;pl.dwell=9;pl.turn=99;orbitPos();trail=[];ring(pl.x,pl.y,'#ffffff');blip(660,.15,'triangle',.08,1.5)}
   }else if(pl.st==='fly'){
     pl.t+=g;pl.bonk-=g;pl.wcd-=g;
     if(pl.boost>0){pl.boost-=g;const v=Math.hypot(pl.vx,pl.vy)||1,nv=Math.min(VMAX*U,v+(VMAX-VMIN)*U/BOOST*g);pl.vx*=nv/v;pl.vy*=nv/v;
@@ -574,8 +591,9 @@ function update(dt){
     for(const s of gems){
       if(s.got)continue;
       const d=Math.hypot(pl.x-s.x,pl.y-s.y);
-      if(fever>0&&d<110*U){const q=Math.min(1,g*7);s.x+=(pl.x-s.x)*q;s.y+=(pl.y-s.y)*q;s.hole=null}
-      if(d<(s.astro?26:21+upg('magnet')*8)*U){s.got=true;
+      const mR=(170+upg('magnet')*25)*U;
+      if((magnet>0||fever>0)&&d<(magnet>0?mR:110*U)){const q=Math.min(1,g*7);s.x+=(pl.x-s.x)*q;s.y+=(pl.y-s.y)*q}
+      if(d<(s.astro?26:21)*U){s.got=true;
         if(s.astro){st.astro++;addScore(5);pop(s.x,s.y-14*U,'+5','#ffffff',1.05);chord([659,880,1047],.18);for(let i=0;i<14;i++)burst(s.x,s.y,'#ffffff',.7)}
         else{st.dust++;addScore(fever>0?2:1);pop(s.x,s.y-10,'+1','#bff4ff',.8,'dust');blip(1000+Math.random()*300,.08,'square',.04,1.4);for(let i=0;i<8;i++)burst(s.x,s.y,i%2?'#9fe8ff':'#ff9fe0',.6)}}
     }
@@ -584,8 +602,8 @@ function update(dt){
       if(o.type==='warp'){if(pl.st==='fly'){o.got=true;warp(o)}continue}
       if(o.type==='worm'){if(pl.st==='fly'&&!o.out&&pl.wcd<=0&&o.link){wormhole(o)}continue}
       o.got=true;const P=POW[o.type];st.power++;
-      let msg={shield:'Shield!',slow:'Slow-mo!',heart:'+1'}[o.type];
-      if(o.type==='shield')shield=true;else if(o.type==='slow')slow=P.dur;
+      let msg={shield:'Shield!',magnet:'Magnet!',slow:'Slow-mo!',heart:'+1'}[o.type];
+      if(o.type==='shield')shield=true;else if(o.type==='magnet')magnet=P.dur+upg('magnet')*3;else if(o.type==='slow')slow=P.dur;
       else{if(lives<MAXL){lives++;livesFx=.6}else{msg='+3';addScore(3)}}
       pop(o.x,o.y-16*U,msg,P.c,1.05);checkMissions();
       ring(o.x,o.y,P.c);for(let i=0;i<16;i++)burst(o.x,o.y,P.c,.8);chord([660,880,1320],.18,'triangle',.07);
@@ -665,11 +683,8 @@ function atmo(p,x,y){ // the catch zone is the planet's atmosphere: a soft glow 
   cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R,0,6.283);cx.fill();
   if(p.zf>0){cx.fillStyle=`rgba(220,230,255,${p.zf*1.2})`;cx.beginPath();cx.arc(x,y,R,0,6.283);cx.fill()}
   cx.strokeStyle=col+(cur?'aa':'55');cx.lineWidth=(cur?2:1.4)*U;cx.beginPath();cx.arc(x,y,R,0,6.283);cx.stroke();
-  if(p.wx){const st_=p.wx==='storm',d=p.r+(R-p.r)*.2,lw=(R-p.r)*.2;cx.lineCap='round';
-    for(let i=0;i<3;i++){const a=p.rot*(.9+i*.25)+p.d[i]*6.283,L=1.4+p.d[i+3]*1.6;cx.strokeStyle=st_?'rgba(170,160,200,.45)':'rgba(255,255,255,.28)';cx.lineWidth=lw*(.7+.3*p.d[i+6]);
-      cx.beginPath();cx.arc(x,y,d+(i-1)*lw*.35,a,a+L);cx.stroke()}
-    if(p.zf>0){const a=p.za;cx.strokeStyle='#fff6b0';cx.lineWidth=2*U;cx.lineJoin='round';cx.beginPath();cx.moveTo(x+Math.cos(a)*(d+lw),y+Math.sin(a)*(d+lw));
-      for(let k=1;k<=3;k++){const q=d+lw-(d+lw-p.r)*k/3,w=(k%2?1:-1)*.1;cx.lineTo(x+Math.cos(a+w)*q,y+Math.sin(a+w)*q)}cx.stroke()}}
+  if(p.wx&&p.zf>0){const a=p.za,q0=R*.97;cx.strokeStyle='#fff6b0';cx.lineWidth=2.2*U;cx.lineJoin='round';cx.lineCap='round';cx.beginPath();cx.moveTo(x+Math.cos(a)*q0,y+Math.sin(a)*q0);
+    for(let k=1;k<=4;k++){const q=q0-(q0-p.r)*k/4,w=(k%2?1:-1)*.1;cx.lineTo(x+Math.cos(a+w)*q,y+Math.sin(a+w)*q)}cx.stroke()}
 }
 function bigRing(p,x,y,front){ // the rideable ring of a ringed planet
   const a=p.orb,b=p.orb*p.ell.k,s0=front?0:Math.PI,s1=front?Math.PI:6.283;
@@ -681,15 +696,27 @@ function bigRing(p,x,y,front){ // the rideable ring of a ringed planet
   cx.restore();
 }
 function drawSun(p,oy){
-  const x=p.x,y=p.y-oy,r=p.r*(1+.12*p.sq*Math.sin((1-p.sq)*14));
+  const x=p.x,y=p.y-oy,r=p.r*(1+.12*p.sq*Math.sin((1-p.sq)*14)),t=gt;
   atmo(p,x,y);
-  const g=cx.createRadialGradient(x,y,r*.8,x,y,r*2.6);g.addColorStop(0,'#ffd23f77');g.addColorStop(1,'#ffd23f00');
-  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*2.6,0,6.283);cx.fill();
-  cx.save();cx.translate(x,y);cx.rotate(gt*.35);cx.fillStyle='#ffb703';
-  for(let i=0;i<14;i++){const a=i*6.283/14,L=r*(i%2?1.28:1.42);cx.beginPath();cx.moveTo(Math.cos(a-.17)*r*.92,Math.sin(a-.17)*r*.92);cx.lineTo(Math.cos(a)*L,Math.sin(a)*L);cx.lineTo(Math.cos(a+.17)*r*.92,Math.sin(a+.17)*r*.92);cx.fill()}
-  cx.restore();
-  const b=cx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);b.addColorStop(0,'#fff3b0');b.addColorStop(.6,'#ffd23f');b.addColorStop(1,'#ff9f1c');
+  const g=cx.createRadialGradient(x,y,r*.9,x,y,r*2.4);g.addColorStop(0,'#ffcf4d66');g.addColorStop(.5,'#ff9f1c1c');g.addColorStop(1,'#ff9f1c00');
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*2.4,0,6.283);cx.fill();
+  cx.fillStyle='#ffc94a3a';cx.beginPath(); // corona with a gently boiling edge
+  for(let i=0;i<=64;i++){const a=i*6.283/64,q=r*(1.14+.05*Math.sin(a*7+t*1.7+p.d[0]*6)+.035*Math.sin(a*13-t*2.3));i?cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q):cx.moveTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}
+  cx.fill();
+  cx.lineCap='round'; // prominences: loops of glowing plasma rising off the surface
+  for(let i=0;i<2;i++){const a=p.rot*.25+i*3.3+p.d[i+1]*2,w=.42+.12*p.d[i+3],h=r*(.4+.14*Math.sin(t*1.3+i*2)),a1=a-w/2,a2=a+w/2,qx=x+Math.cos(a)*(r+h*1.7),qy=y+Math.sin(a)*(r+h*1.7);
+    for(const [lw,col] of [[7,'#ff6a2a2e'],[3.2,'#ff8a3dcc'],[1.3,'#ffe6a0']]){cx.strokeStyle=col;cx.lineWidth=lw*U;cx.beginPath();cx.moveTo(x+Math.cos(a1)*r*.96,y+Math.sin(a1)*r*.96);cx.quadraticCurveTo(qx,qy,x+Math.cos(a2)*r*.96,y+Math.sin(a2)*r*.96);cx.stroke()}}
+  const fz=t*.2+p.d[5]*9,fc=fz%1; // solar flare: every few seconds a bright burst arcs out and fades
+  if(fc<.16){const k=fc/.16,a=p.d[6]*6.283+Math.floor(fz)*2.1,L=r*(.25+1.2*k),bx=x+Math.cos(a)*r,by=y+Math.sin(a)*r;cx.globalAlpha=1-k;
+    cx.strokeStyle='#fff3c0';cx.lineWidth=(5-3*k)*U;cx.beginPath();cx.moveTo(bx,by);cx.quadraticCurveTo(x+Math.cos(a+.3)*(r+L*.75),y+Math.sin(a+.3)*(r+L*.75),x+Math.cos(a+.12)*(r+L),y+Math.sin(a+.12)*(r+L));cx.stroke();
+    cx.fillStyle='#fffbe6';cx.beginPath();cx.arc(bx,by,(7-4*k)*U,0,6.283);cx.fill();cx.globalAlpha=1}
+  const b=cx.createRadialGradient(x-r*.25,y-r*.3,r*.05,x,y,r);b.addColorStop(0,'#fff7c2');b.addColorStop(.55,'#ffd23f');b.addColorStop(1,'#ff9418');
   cx.fillStyle=b;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();
+  cx.save();cx.beginPath();cx.arc(x,y,r,0,6.283);cx.clip(); // granules, two sunspots, a darker limb
+  cx.fillStyle='#fff6c455';for(let i=0;i<10;i++){const a=p.rot*.2+i*2.4,dd=r*(.2+.7*((i*.37+p.d[i%12])%1));cx.beginPath();cx.arc(x+Math.cos(a)*dd,y+Math.sin(a)*dd,r*(.08+.04*Math.sin(t*2+i)),0,6.283);cx.fill()}
+  cx.fillStyle='#b8501a77';for(let i=0;i<2;i++){const a=p.rot*.2+p.d[7+i]*6.283,dd=r*.78;cx.beginPath();cx.ellipse(x+Math.cos(a)*dd,y+Math.sin(a)*dd,r*.075,r*.05,a,0,6.283);cx.fill()}
+  const lg=cx.createRadialGradient(x,y,r*.68,x,y,r);lg.addColorStop(0,'rgba(232,86,15,0)');lg.addColorStop(1,'rgba(232,86,15,.4)');cx.fillStyle=lg;cx.fillRect(x-r,y-r,r*2,r*2);
+  cx.restore();
   cx.fillStyle='#1a1530';
   for(const s of[-1,1]){cx.beginPath();cx.ellipse(x+s*r*.32,y-r*.12,r*.26,r*.18,0,0,6.283);cx.fill()}
   cx.strokeStyle='#1a1530';cx.lineWidth=3*U;cx.beginPath();cx.moveTo(x-r*.08,y-r*.16);cx.lineTo(x+r*.08,y-r*.16);cx.stroke();
@@ -775,6 +802,14 @@ function drawPlanet(p,oy){
   accessory(p,x,y,r);
   if(p.ell)bigRing(p,x,y,true);
   if(p.tiny&&p.idx>topIdx)for(let i=0;i<3;i++){const a=gt*1.2+i*2.09,q=r+(p.orb-r)*.55;sparkle(x+Math.cos(a)*q,y+Math.sin(a)*q,(4+1.5*Math.sin(gt*5+i))*U,'#bff4ff')} // tiny planets carry stardust
+  if(p.kind==='lava'){const per=3.4,ph=(gt+p.d[3]*per)%per,a=p.rot*.5+p.d[4]*6.283,vx=x+Math.cos(a)*r,vy=y+Math.sin(a)*r; // a volcano that erupts every few seconds
+    cx.fillStyle='#3b2024';cx.beginPath();cx.moveTo(x+Math.cos(a-.28)*r*.96,y+Math.sin(a-.28)*r*.96);cx.lineTo(x+Math.cos(a)*r*1.16,y+Math.sin(a)*r*1.16);cx.lineTo(x+Math.cos(a+.28)*r*.96,y+Math.sin(a+.28)*r*.96);cx.fill();
+    const tip=[x+Math.cos(a)*r*1.14,y+Math.sin(a)*r*1.14],hot=ph<1.4?1-ph/1.4:0;
+    cx.fillStyle=`rgba(255,${160+60*hot|0},60,${.5+.5*hot})`;cx.beginPath();cx.arc(tip[0],tip[1],(2.2+2*hot)*U,0,6.283);cx.fill();
+    if(ph<1.4){const sk=ph/1.4;cx.fillStyle=`rgba(90,70,80,${.3*(1-sk)})`;cx.beginPath();cx.arc(x+Math.cos(a)*(r*1.2+sk*r*.9),y+Math.sin(a)*(r*1.2+sk*r*.9),r*(.12+.25*sk),0,6.283);cx.fill();
+      for(let i=0;i<7;i++){const k=(ph-i*.07)/1.05;if(k<=0||k>=1)continue;const sp=(p.d[(i+5)%12]-.5)*1.1,h=(p.orb-r)*(.45+.4*p.d[(i+2)%12]),q=r*1.14+h*4*k*(1-k),aa=a+sp*k;
+        cx.globalAlpha=1-k*.6;cx.fillStyle=k<.45?'#ffe066':'#ff5a1f';cx.beginPath();cx.arc(x+Math.cos(aa)*q,y+Math.sin(aa)*q,(4.2-2.2*k)*U,0,6.283);cx.fill()}
+      cx.globalAlpha=1}}
   if(p.moon){const [mx,my]=moonPos(p),mr=p.moon.r;
     cx.fillStyle='#d9d4e6';cx.beginPath();cx.arc(mx,my-oy,mr,0,6.283);cx.fill();
     cx.fillStyle='#a9a3bb';cx.beginPath();cx.arc(mx-mr*.3,my-oy-mr*.2,mr*.3,0,6.283);cx.arc(mx+mr*.35,my-oy+mr*.3,mr*.22,0,6.283);cx.fill()}
@@ -829,10 +864,20 @@ function drawAstro(s,oy,t){
   cx.fillText('help!',x,y-z*1.5);cx.globalAlpha=1;
 }
 function heart(x,y,s,col){cx.fillStyle=col;cx.beginPath();cx.moveTo(x,y+s*.9);cx.bezierCurveTo(x-s*1.5,y-s*.1,x-s*.6,y-s*1.15,x,y-s*.35);cx.bezierCurveTo(x+s*.6,y-s*1.15,x+s*1.5,y-s*.1,x,y+s*.9);cx.fill()}
+function magnetIcon(g,x,y,s,tilt=-.55){
+  g.save();g.translate(x,y);g.rotate(tilt);const R=s*.6,w=s*.52,top=-s*.95,mid=-s*.42,bot=s*.12;g.lineCap='butt';g.lineJoin='round';
+  const U_=()=>{g.beginPath();g.moveTo(-R,top);g.lineTo(-R,bot);g.arc(0,bot,R,Math.PI,0,true);g.lineTo(R,top)};
+  g.strokeStyle='#2a0f22';g.lineWidth=w+s*.26;U_();g.stroke();
+  g.strokeStyle='#ff3b4e';g.lineWidth=w;U_();g.stroke();
+  g.strokeStyle='#eef2f8';g.beginPath();g.moveTo(-R,top);g.lineTo(-R,mid);g.moveTo(R,top);g.lineTo(R,mid);g.stroke();
+  g.strokeStyle='#ffffff77';g.lineWidth=s*.12;g.beginPath();g.moveTo(-R-w*.22,mid+s*.08);g.lineTo(-R-w*.22,bot);g.stroke();
+  g.restore();
+}
 function icon(type,x,y,s,col){
   cx.fillStyle=col;cx.strokeStyle=col;cx.lineCap='round';cx.lineJoin='round';
   if(type==='shield'){cx.beginPath();cx.moveTo(x,y-s);cx.lineTo(x+s*.85,y-s*.55);cx.lineTo(x+s*.7,y+s*.35);cx.lineTo(x,y+s);cx.lineTo(x-s*.7,y+s*.35);cx.lineTo(x-s*.85,y-s*.55);cx.closePath();cx.fill()}
   else if(type==='heart')drawRocket(cx,x,y+s*.1,-Math.PI/2,s*1.5,'classic',gt,0);
+  else if(type==='magnet')magnetIcon(cx,x,y+s*.1,s*1.15);
   else{cx.lineWidth=s*.22;cx.beginPath();cx.arc(x,y,s*.85,0,6.283);cx.stroke();cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y-s*.55);cx.moveTo(x,y);cx.lineTo(x+s*.4,y+s*.1);cx.stroke()}
 }
 function drawPow(o,oy,t){
@@ -862,6 +907,8 @@ function drawPow(o,oy,t){
   icon(o.type,x,y,R*.55,'#fff');
   cx.fillStyle='#ffffff66';cx.beginPath();cx.arc(x-R*.4,y-R*.45,R*.18,0,6.283);cx.fill();
 }
+function pip(x,y,star,col){cx.fillStyle=col;cx.beginPath();
+  if(star){for(let i=0;i<10;i++){const a=-Math.PI/2+i*.6283,q=i%2?3.6:8.2;i?cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q):cx.moveTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath()}else cx.arc(x,y,6,0,6.283);cx.fill()}
 function drawHUD(t){
   const hb=$('hl').getBoundingClientRect(),x0=hb.left,xr=OX+W-18,top=hb.top+6;
   // right: spare rockets, stardust, rescued astronauts, each an icon and a number
@@ -874,14 +921,14 @@ function drawHUD(t){
   row(2,st.astro,(x,y)=>{cx.fillStyle='#f4f4f8';cx.beginPath();cx.arc(x,y,7,0,6.283);cx.fill();cx.fillStyle='#3ad1ff';cx.beginPath();cx.ellipse(x+1,y,4.2,3.2,0,0,6.283);cx.fill()},'#fff4ea');
   // left, under the score: the chain meter. Five pips fill with quick hops; the fifth lights Fever.
   const y=hb.bottom+14;
-  if(fever>0){for(let i=0;i<5;i++){cx.fillStyle=`hsl(${(t*300+i*40)%360} 95% 68%)`;cx.beginPath();cx.arc(x0+7+i*17,y,6,0,6.283);cx.fill()}
+  if(fever>0){for(let i=0;i<5;i++)pip(x0+7+i*17,y,i===4,`hsl(${(t*300+i*40)%360} 95% 68%)`);
     cx.fillStyle='#ffffff22';cx.fillRect(x0+1,y+11,80,4);cx.fillStyle=`hsl(${(t*300)%360} 95% 68%)`;cx.fillRect(x0+1,y+11,80*fever/7,4);
     cx.textAlign='left';cx.font='700 18px Fredoka, system-ui, sans-serif';cx.fillText('×2',x0+92,y+6)}
   else if(combo>=1){const n=combo%5,pink=POW.magnet.c;
-    for(let i=0;i<5;i++){const px=x0+7+i*17;cx.fillStyle=i<n?pink:'#ffffff22';cx.beginPath();cx.arc(px,y,6,0,6.283);cx.fill()}
-    if(pl.st==='orbit'&&n<5){const k=Math.max(0,1-pl.dwell/QUICK);if(k>0){cx.strokeStyle=pink;cx.lineWidth=2.5;cx.beginPath();cx.arc(x0+7+n*17,y,6,-Math.PI/2,-Math.PI/2+6.283*k);cx.stroke()}}
+    for(let i=0;i<5;i++)pip(x0+7+i*17,y,i===4,i<n?pink:'#ffffff22');
+    if(pl.st==='orbit'&&n<5){const k=Math.max(0,1-pl.turn/QUICK);if(k>0){cx.strokeStyle=pink;cx.lineWidth=2.5;cx.beginPath();cx.arc(x0+7+n*17,y,6,-Math.PI/2,-Math.PI/2+6.283*k);cx.stroke()}}
     if(mult()>1){cx.textAlign='left';cx.font='700 18px Fredoka, system-ui, sans-serif';cx.fillStyle=pink;cx.fillText('×'+mult(),x0+92,y+6)}}
-  const act=[];if(shield)act.push(['shield',1]);if(slow>0)act.push(['slow',slow/POW.slow.dur]);
+  const act=[];if(shield)act.push(['shield',1]);if(magnet>0)act.push(['magnet',magnet/(POW.magnet.dur+upg('magnet')*3)]);if(slow>0)act.push(['slow',slow/POW.slow.dur]);
   const by=hb.top+22,gap=46;let bx=OX+W/2-(act.length-1)*gap/2;
   for(const [type,k] of act){const c=POW[type].c;
     cx.fillStyle='#00000055';cx.beginPath();cx.arc(bx,by,18,0,6.283);cx.fill();
@@ -898,6 +945,11 @@ function draw(){
   const n1=cx.createRadialGradient(SW*.2,H*.25,0,SW*.2,H*.25,Math.max(SW,H*.6)*.9);n1.addColorStop(0,rgb(zc.a,.45));n1.addColorStop(1,rgb(zc.a,0));cx.fillStyle=n1;cx.fillRect(0,0,SW,H);
   const n2=cx.createRadialGradient(SW*.9,H*.85,0,SW*.9,H*.85,Math.max(SW,H*.6)*.8);n2.addColorStop(0,rgb(zc.b,.38));n2.addColorStop(1,rgb(zc.b,0));cx.fillStyle=n2;cx.fillRect(0,0,SW,H);
   if(fever>0){cx.fillStyle=`hsla(${(t*90)%360},90%,60%,${.07+.04*Math.sin(t*9)})`;cx.fillRect(0,0,SW,H)}
+  if(t>novaAt){nova={x:Math.random()*SW,y:H*(.08+Math.random()*.6),t,c:pick(['#9fe8ff','#ff9fe0','#ffd98a'])};novaAt=t+rnd(9,20)} // a far-away star explodes now and then
+  if(nova&&t-nova.t<2.8){const k=(t-nova.t)/2.8,b=k<.12?k/.12:1-(k-.12)/.88,{x:nx,y:ny}=nova;
+    cx.globalAlpha=b*.9;cx.fillStyle='#ffffff';cx.beginPath();cx.arc(nx,ny,1.5+2.5*b,0,6.283);cx.fill();
+    cx.strokeStyle='#ffffff';cx.lineWidth=1;cx.beginPath();cx.moveTo(nx-12*b,ny);cx.lineTo(nx+12*b,ny);cx.moveTo(nx,ny-12*b);cx.lineTo(nx,ny+12*b);cx.stroke();
+    cx.globalAlpha=(1-k)*.45;cx.strokeStyle=nova.c;cx.lineWidth=2;cx.beginPath();cx.arc(nx,ny,4+k*46,0,6.283);cx.stroke();cx.globalAlpha=1}
   for(const s of bg){
     const y=((s.y*H-camY*s.z*.4)%H+H)%H;cx.globalAlpha=.35+.35*Math.sin(t*1.5+s.t);
     cx.fillStyle='#fff4ea';cx.fillRect(s.x*SW,y,s.s,fever>0?s.s*4:s.s);
@@ -931,7 +983,10 @@ function draw(){
       cx.strokeStyle=gr;cx.lineWidth=2*U;cx.beginPath();cx.moveTo(x+dx*16*U,y+dy*16*U);cx.lineTo(x+dx*L,y+dy*L);cx.stroke();
     }
     drawRocket(cx,x,y,pl.ang,22*U,hang.rocket,t,pl.st==='fly'?1+1.5*Math.max(0,pl.boost/BOOST):.25,fever>0?flameCol():null);
-    if(shield){cx.strokeStyle=POW.shield.c;cx.lineWidth=2.5*U;cx.globalAlpha=.6+.3*Math.sin(t*6);cx.beginPath();cx.arc(x,y,24*U,0,6.283);cx.stroke();cx.globalAlpha=1}
+    if(shield){const R=27*U,sg=cx.createRadialGradient(x,y,R*.4,x,y,R);sg.addColorStop(0,'rgba(91,192,255,0)');sg.addColorStop(1,`rgba(91,192,255,${.42+.12*Math.sin(t*4)})`);
+      cx.fillStyle=sg;cx.beginPath();cx.arc(x,y,R,0,6.283);cx.fill();cx.strokeStyle='#a8e2ff';cx.lineWidth=2.6*U;cx.stroke();
+      cx.strokeStyle='#ffffffcc';cx.lineWidth=2.2*U;cx.lineCap='round';cx.beginPath();cx.arc(x,y,R*.74,-2.5,-1.7);cx.stroke()}
+    if(magnet>0){cx.strokeStyle='#ff6b8a';cx.lineWidth=1.6*U;for(let i=0;i<2;i++){const k=((t*.9)+i*.5)%1;cx.globalAlpha=k*.5;cx.beginPath();cx.arc(x,y,(40+130*(1-k))*U,0,6.283);cx.stroke()}cx.globalAlpha=1}
   }else if(pl.st==='respawn'){
     const k=1-pl.rt/.85,[x,y0]=orbXY(pl.p,-Math.PI/2),y=y0-oy;
     cx.globalAlpha=k;cx.strokeStyle='#fff4ea';cx.lineWidth=2*U;cx.beginPath();cx.arc(x,y,(30-22*k)*U,0,6.283);cx.stroke();cx.globalAlpha=1;
@@ -958,6 +1013,7 @@ function draw(){
 
 function loop(ts){
   const dt=Math.min(.033,(ts-(last||ts))/1000);last=ts;
+  if(state==='pause'){draw();requestAnimationFrame(loop);return}
   if(state==='play'||state==='over')update(dt);
   else{
     gt+=dt;movePlanets(dt,dt);pl.a+=pl.dir*2*dt;orbitPos();const [tx,ty]=orbTan(pl.p,pl.a,pl.dir);pl.ang=Math.atan2(ty,tx);
@@ -967,12 +1023,27 @@ function loop(ts){
 }
 
 /* ---------- menus & hangar ---------- */
-function updateFuel(){for(const id of['fuelS','fuelO','fuelH'])$(id).textContent=hang.fuel;}
+function updateFuel(){for(const id of['fuelS','fuelH'])$(id).textContent=hang.fuel;}
 function renderMissions(el){
   const done=prog.list.filter(m=>m.done).length;
   el.innerHTML=`<h2>Level ${prog.lvl} <span>${done}/3</span></h2>`+prog.list.map(m=>{
     const cur=st&&state!=='menu'?Math.min(st[m.t]||0,m.n):0;
     return `<div class="mi${m.done?' done':''}"><span class="ck">${m.done?'✓':''}</span><span class="tx">${MT[m.t].d(m.n)}</span><span class="pr">${m.done?'':cur>0?cur+'/'+m.n:'+50 <i class="sd"></i>'}</span></div>`}).join('');
+}
+function renderPromo(){ // the next thing your stardust buys
+  let item=ROCKETS.find(r=>!hang.owned.includes(r.id)),kind='rocket',cost,name;
+  if(item){cost=item.cost;name=item.n}else{const u=UPG.filter(u=>upg(u.id)<u.cost.length).sort((a,b)=>a.cost[upg(a.id)]-b.cost[upg(b.id)])[0];if(u){item=u;kind='up';cost=u.cost[upg(u.id)];name=u.n}}
+  const g=$('promoC').getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,56,56);
+  if(!item){drawRocket(g,28,29,-Math.PI/4,19,hang.rocket,0,.6);$('promoN').textContent=rocket().n;$('promoBar').style.width='100%';$('promoV').textContent=hang.fuel;$('hangBtn2').classList.remove('ready');return}
+  if(kind==='rocket')drawRocket(g,28,29,-Math.PI/4,19,item.id,0,.6);
+  else{drawRocket(g,24,31,-Math.PI/4,15,hang.rocket,0,.4);
+    if(item.id==='magnet')magnetIcon(g,40,18,10);
+    else if(item.id==='life')drawRocket(g,42,17,-Math.PI/2,9,hang.rocket,0,0);
+    else if(item.id==='shield'){g.strokeStyle='#5bc0ff';g.lineWidth=2.5;g.beginPath();g.arc(24,31,17,0,6.283);g.stroke()}
+    else if(item.id==='beam'){g.strokeStyle='#7ff3ff';g.lineWidth=2;for(const q of[8,13,18]){g.beginPath();g.arc(24,31,q,-2.6,-1.2);g.stroke()}}
+    else{g.strokeStyle='#ff6b8a';g.lineWidth=2.5;g.beginPath();g.moveTo(30,25);g.lineTo(52,3);g.stroke()}}
+  const ready=hang.fuel>=cost;$('promoN').textContent=name;$('promoBar').style.width=Math.min(100,hang.fuel/cost*100)+'%';
+  $('promoV').textContent=ready?cost:Math.min(hang.fuel,cost)+' / '+cost;$('hangBtn2').classList.toggle('ready',ready);
 }
 function renderHangar(){
   updateFuel();$('bayName').textContent=rocket().n;
@@ -1024,8 +1095,8 @@ function drawBay(){ // the hangar: your rocket on its pad, with every upgrade yo
     g.fillStyle='#ff4d6d';g.beginPath();g.arc(px,cy-S*.9,2.5,0,6.283);g.fill()}
   g.save();g.translate(px,cy+S*.95);g.scale(1,.25);g.fillStyle='#00000055';g.beginPath();g.arc(0,0,S*.5,0,6.283);g.fill();g.restore();
   drawRocket(g,px,cy,-Math.PI/2,S,hang.rocket,t,.3+.15*Math.sin(t*25));
-  const mg=upg('magnet');for(let i=0;i<mg*2;i++){const a=t*1.5+i*6.283/(mg*2),gx=px+Math.cos(a)*S*.85,gy=cy+Math.sin(a)*S*.3; // stardust scoop: glints circling the rocket
-    g.fillStyle='#bff4ff';g.beginPath();g.moveTo(gx,gy-4);g.quadraticCurveTo(gx+.6,gy-.6,gx+4,gy);g.quadraticCurveTo(gx+.6,gy+.6,gx,gy+4);g.quadraticCurveTo(gx-.6,gy+.6,gx-4,gy);g.quadraticCurveTo(gx-.6,gy-.6,gx,gy-4);g.fill()}
+  const mg=upg('magnet');if(mg){const mx=px+S*.8,my=cy+S*.2;magnetIcon(g,mx,my,9+mg*2);g.strokeStyle='#ff6b8a88';g.lineWidth=1.5; // magnet clamped to the hull, field lines pulsing
+    for(let i=0;i<mg;i++){const k=(t*.8+i/mg)%1;g.globalAlpha=1-k;g.beginPath();g.arc(mx+4,my-10,6+k*18,-1.9,-.2);g.stroke()}g.globalAlpha=1}
   for(let i=0;i<upg('life');i++)drawRocket(g,px-S*1.25-i*20,176,-Math.PI/2,16,hang.rocket,t,0); // spare rockets parked beside the pad
   if(upg('shield')){const sg=g.createRadialGradient(px,cy,S*.5,px,cy,S*1.15);sg.addColorStop(0,'rgba(91,192,255,0)');sg.addColorStop(1,`rgba(91,192,255,${.3+.1*Math.sin(t*3)})`);
     g.fillStyle=sg;g.beginPath();g.arc(px,cy,S*1.15,0,6.283);g.fill();g.strokeStyle='#5bc0ff88';g.lineWidth=1.5;g.stroke()}
@@ -1038,7 +1109,14 @@ $('hangBtn2').addEventListener('click',e=>{e.stopPropagation();openHangar()});
 $('hBack').addEventListener('click',e=>{e.stopPropagation();$('hangar').hidden=true;updateFuel()});
 renderMissions($('mStart'));updateFuel();
 
-function start(){initAudio();reset();state='play';$('start').hidden=true;$('over').hidden=true;$('hangar').hidden=true;blip(440,.1,'triangle',.08,2)}
+function pause(){if(state!=='play')return;state='pause';renderMissions($('mPause'));$('paused').hidden=false;$('pause').hidden=true}
+function resume(){if(state!=='pause')return;state='play';last=0;$('paused').hidden=true;$('pause').hidden=false}
+function home(){ // leave the run: stardust you picked up is yours to keep
+  if(state!=='pause')return;hang.fuel+=st.dust;saveHang();state='menu';$('paused').hidden=true;reset();renderMissions($('mStart'));updateFuel();$('start').hidden=false}
+$('pause').addEventListener('click',e=>{e.stopPropagation();pause()});
+$('resume').addEventListener('click',e=>{e.stopPropagation();resume()});
+$('homeBtn').addEventListener('click',e=>{e.stopPropagation();home()});
+function start(){initAudio();reset();state='play';$('pause').hidden=false;$('start').hidden=true;$('over').hidden=true;$('hangar').hidden=true;blip(440,.1,'triangle',.08,2)}
 $('play').addEventListener('click',e=>{e.stopPropagation();start()});
 $('again').addEventListener('click',e=>{e.stopPropagation();start()});
 function tap(e){
@@ -1050,7 +1128,7 @@ function tap(e){
 }
 addEventListener('pointerdown',tap,{passive:false});
 addEventListener('touchstart',e=>{if(state==='play'&&!(e.target.closest&&e.target.closest('button')))e.preventDefault()},{passive:false});
-addEventListener('keydown',e=>{if(!$('hangar').hidden)return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(state==='play')launch();else start()}});
+addEventListener('keydown',e=>{if(!$('hangar').hidden)return;if(e.code==='Escape'||e.code==='KeyP'){if(state==='play')pause();else if(state==='pause')resume();return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(state==='pause')resume();else if(state==='play')launch();else start()}});
 
 reset();requestAnimationFrame(loop);
 }
