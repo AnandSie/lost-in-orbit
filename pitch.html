@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Hop big ideas</title>
+<meta name="claude:search" content="A visual pitch of five big ideas for the one-tap space game Orbit Hop. Each idea has a looping animated demo drawn in the game's style, a one-line pitch, why it is fun, which design principle it bends and a rough size. Ideas cover rhythm play, a planet parade, ghost races, a home universe and a level builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120a24;--card:#1d1336;--ink:#fff4ea;--dim:#cfc3e6;--coral:#ff6b5b;--gold:#ffc94a;--cyan:#9fe8ff;--pink:#ff6b8a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Fredoka,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(1200px 600px at 15% -10%,#3a1d5e 0,transparent 60%),radial-gradient(900px 500px at 110% 20%,#14325a 0,transparent 60%),var(--bg)}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px;font-weight:700;color:var(--gold)}
+.lede{font-size:18px;max-width:62ch;margin:0;color:var(--dim)}
+.pick{margin-top:18px;display:inline-block;background:#ffffff12;border:2px solid #ffffff22;border-radius:999px;padding:8px 16px;font-weight:600}
+.pick b{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;padding-top:0}
+article{background:var(--card);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #ffffff14}
+article.top{grid-column:1/-1}
+@media(min-width:900px){article.top{flex-direction:row}article.top canvas{width:58%;aspect-ratio:16/10}article.top .txt{width:42%;align-self:center}}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#0b0618}
+.txt{padding:18px 22px 22px}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--coral);color:#2a0f0a;font-weight:700;margin-right:8px;font-size:15px}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px;display:flex;align-items:center}
+.one{font-size:18px;margin:0 0 12px;font-weight:500}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;color:var(--dim)}
+dt{font-weight:600;color:var(--ink)}dd{margin:0}
+.size{display:inline-block;padding:1px 10px;border-radius:999px;background:#ffffff18;color:var(--ink);font-weight:600}
+footer{color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Five wilder Orbit Hops</h1>
+  <p class="lede">Each idea pushes the game along a different line: how it feels, what one run becomes, who you play with, what you keep, and who makes the levels. The loops below are quick sketches, not the real game.</p>
+  <div class="pick">My pick to try first: <b>Rhythm cosmos</b>, then <b>Ghost duel</b></div>
+</header>
+
+<main class="band grid" id="ideas"></main>
+
+<footer class="band">Every demo is drawn live in the page. Sizes are rough: S is a day or two, M about a week, L a few weeks and a server.</footer>
+
+<script>
+{
+const IDEAS=[
+ {id:'rhythm',t:'Rhythm cosmos',one:'The music is the level. Planets pulse on the beat, and hopping on the beat lands bigger and lights the whole sky.',
+  fun:'Timing stops being a guess. You start nodding along, and a perfect run feels like playing a song.',bend:'Momentum is the hero (2): the beat joins it.',money:'Extra song packs that each grow their own cosmos.',size:'M'},
+ {id:'parade',t:'Planet parade',one:'Every planet you land on detaches and follows you. Your run becomes a growing conga line of smiling planets swinging behind the rocket.',
+  fun:'Progress you can see and lose. Near misses get scary because an asteroid knocks the tail off.',bend:'Short runs (7): the parade is the score.',money:'Parade hats and trails.',size:'M'},
+ {id:'ghost',t:'Ghost duel',one:'Everyone flies the same cosmos today. Race see-through ghosts of your friends and of yesterday’s you, then send a link: beat my 412.',
+  fun:'Someone to beat on every hop, without anyone needing to be online at the same time.',bend:'One tap (1) stays; the cosmos stops being random once a day.',money:'Grows the game by link-sharing.',size:'L'},
+ {id:'home',t:'Your little universe',one:'Planets you land perfectly and astronauts you rescue move into your home system. The menu becomes a solar system that is yours.',
+  fun:'A reason to come back that isn’t a number. Your planets remember you, wave, and grow little hats.',bend:'Your rocket is yours (8), now the whole sky is.',money:'Decorations and rare planet species.',size:'M'},
+ {id:'build',t:'Build a cosmos',one:'Drag planets, black holes and wormholes onto a board, press play, and share it as a link. Players earn stardust when others finish their level.',
+  fun:'The best levels will be ones you’d never design: players will make cruel, clever and silly ones.',bend:'Easy to start (feeling): making is a second game.',money:'A creator pass with special pieces.',size:'L'}];
+document.getElementById('ideas').innerHTML=IDEAS.map((d,i)=>`<article class="${i?'':'top'}"><canvas id="cv-${d.id}" aria-label="Animated sketch of ${d.t}"></canvas><div class="txt">
+ <h2><span class="n">${i+1}</span>${d.t}</h2><p class="one">${d.one}</p>
+ <dl><dt>Why fun</dt><dd>${d.fun}</dd><dt>Bends</dt><dd>${d.bend}</dd><dt>Money</dt><dd>${d.money}</dd><dt>Size</dt><dd><span class="size">${d.size}</span></dd></dl></div></article>`).join('');
+
+const TAU=Math.PI*2,COLS=['#ff6b5b','#4fd1a5','#5bc0ff','#ffc94a','#b48cff','#ff9fe0'];
+const STARS=[...Array(70)].map(()=>[Math.random(),Math.random(),Math.random()*1.4+.4,Math.random()*6]);
+function sky(g,w,h,t,tint){g.fillStyle='#0b0618';g.fillRect(0,0,w,h);
+  const n=g.createRadialGradient(w*.2,h*.2,0,w*.2,h*.2,w*.9);n.addColorStop(0,tint||'#3a1d5e88');n.addColorStop(1,'#0b061800');g.fillStyle=n;g.fillRect(0,0,w,h);
+  for(const [x,y,s,p] of STARS){g.globalAlpha=.35+.35*Math.sin(t*1.5+p);g.fillStyle='#fff4ea';g.fillRect(x*w,y*h,s,s)}g.globalAlpha=1}
+function planet(g,x,y,r,c,mood='happy',atmo=true){
+  if(atmo){const a=g.createRadialGradient(x,y,r,x,y,r*1.9);a.addColorStop(0,c+'40');a.addColorStop(1,c+'00');g.fillStyle=a;g.beginPath();g.arc(x,y,r*1.9,0,TAU);g.fill();
+    g.strokeStyle=c+'66';g.lineWidth=1.4;g.beginPath();g.arc(x,y,r*1.9,0,TAU);g.stroke()}
+  const b=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);b.addColorStop(0,'#ffffff55');b.addColorStop(.35,c);b.addColorStop(1,c);g.fillStyle=b;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+  g.fillStyle='#00000022';g.beginPath();g.arc(x+r*.15,y+r*.15,r*.85,.2,2.2);g.arc(x,y,r,2.2,.2,true);g.fill();
+  g.fillStyle='#2a0f22';const e=r*.13;for(const s of[-1,1]){g.beginPath();g.arc(x+s*r*.32,y-r*.08,e,0,TAU);g.fill()}
+  g.strokeStyle='#2a0f22';g.lineWidth=Math.max(1.5,r*.08);g.lineCap='round';g.beginPath();
+  if(mood==='wow'){g.arc(x,y+r*.3,r*.13,0,TAU)}else g.arc(x,y+r*.12,r*.28,.25,Math.PI-.25);g.stroke();
+  g.fillStyle='#ff7b5455';for(const s of[-1,1]){g.beginPath();g.arc(x+s*r*.55,y+r*.18,r*.12,0,TAU);g.fill()}}
+function rocket(g,x,y,a,s,alpha=1,col='#ff6b5b',flame=1){g.save();g.globalAlpha=alpha;g.translate(x,y);g.rotate(a+Math.PI/2);
+  if(flame){g.fillStyle='#ffc94a';g.beginPath();g.moveTo(-s*.22,s*.55);g.quadraticCurveTo(0,s*(1+.35*flame*Math.random()),s*.22,s*.55);g.fill()}
+  g.fillStyle='#b8392c';g.beginPath();g.moveTo(-s*.28,s*.15);g.lineTo(-s*.55,s*.6);g.lineTo(-s*.2,s*.5);g.moveTo(s*.28,s*.15);g.lineTo(s*.55,s*.6);g.lineTo(s*.2,s*.5);g.fill();
+  g.fillStyle=col;g.beginPath();g.moveTo(0,-s*.75);g.bezierCurveTo(s*.42,-s*.45,s*.36,s*.3,s*.24,s*.55);g.lineTo(-s*.24,s*.55);g.bezierCurveTo(-s*.36,s*.3,-s*.42,-s*.45,0,-s*.75);g.fill();
+  g.fillStyle='#3ad1ff';g.strokeStyle='#fff4ea';g.lineWidth=s*.08;g.beginPath();g.arc(0,-s*.12,s*.17,0,TAU);g.fill();g.stroke();g.restore()}
+function text(g,s,x,y,size,col,al='center'){g.font=`700 ${size}px Fredoka, system-ui, sans-serif`;g.textAlign=al;g.fillStyle='#00000066';g.fillText(s,x+1,y+2);g.fillStyle=col;g.fillText(s,x,y)}
+// a rocket hopping between planets: returns position and angle at time t
+function hopper(P,t,orbit,fly){const seg=orbit+fly,n=P.length,k=Math.floor(t/seg),f=t-k*seg,A=P[k%n],B=P[(k+1)%n];
+  const R=a=>A.r*1.9,dir=Math.atan2(B.y-A.y,B.x-A.x),leave=dir-Math.PI/2;
+  if(f<orbit){const a=leave-(orbit-f)*2.6;return {x:A.x+Math.cos(a)*R(),y:A.y+Math.sin(a)*R(),ang:a+Math.PI/2,fly:0,k}}
+  const q=(f-orbit)/fly,sx=A.x+Math.cos(leave)*R(),sy=A.y+Math.sin(leave)*R(),ex=B.x+Math.cos(leave+Math.PI)*B.r*1.9,ey=B.y+Math.sin(leave+Math.PI)*B.r*1.9;
+  return {x:sx+(ex-sx)*q,y:sy+(ey-sy)*q,ang:Math.atan2(ey-sy,ex-sx),fly:1,k,q}}
+
+const DEMOS={
+ rhythm(g,w,h,t){const bpm=100,bt=60/bpm,beat=t/bt,ph=beat%1,pulse=Math.max(0,1-ph*3);
+  sky(g,w,h,t,`hsla(${280+40*Math.sin(t*.5)},70%,40%,${.35+.25*pulse})`);
+  const s=Math.min(w,h)/300,P=[{x:w*.28,y:h*.66,r:26*s,c:'#ff6b5b'},{x:w*.72,y:h*.36,r:24*s,c:'#5bc0ff'}];
+  for(const p of P){const r=p.r*(1+.08*pulse);g.strokeStyle=p.c;g.globalAlpha=pulse*.6;g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,r*1.9+ph*30*s,0,TAU);g.stroke();g.globalAlpha=1;planet(g,p.x,p.y,r,p.c,pulse>.6?'wow':'happy')}
+  const H=hopper(P,t,bt*4-.25,.25);
+  if(H.fly){for(let i=0;i<10;i++){g.fillStyle=`hsl(${(i*36+t*200)%360} 90% 65%)`;g.beginPath();g.arc(H.x-Math.cos(H.ang)*i*6*s,H.y-Math.sin(H.ang)*i*6*s,(4-i*.3)*s,0,TAU);g.fill()}}
+  rocket(g,H.x,H.y,H.ang,16*s,1,'#ff6b5b',H.fly?1.6:.3);
+  const since=(t%(bt*4));if(since<.7){text(g,'on beat ×2',w*.5,h*.16,20*s,'#ffc94a')}
+  const bars=16,bw=w/bars;for(let i=0;i<bars;i++){const v=(.25+.75*Math.abs(Math.sin(i*1.7+beat*Math.PI)))*(.5+.5*pulse);g.fillStyle=`hsla(${280+i*8},90%,65%,.55)`;g.fillRect(i*bw+2,h-v*h*.14,bw-4,v*h*.14)}},
+ parade(g,w,h,t){sky(g,w,h,t,'#1d4a6e77');const s=Math.min(w,h)/300,L=7,cyc=t%9,count=Math.min(6,1+Math.floor(cyc/1.2));
+  const path=u=>({x:w*.5+Math.sin(u*1.1)*w*.36,y:h*.5+Math.sin(u*2.2)*h*.28});
+  const lost=cyc>7.6;
+  for(let i=count;i>=1;i--){const u=t-i*.16,p=path(u);let x=p.x,y=p.y;if(lost&&i>=3){const k=(cyc-7.6)*1.4;x+=(i-2)*k*30*s;y+=k*k*40*s}planet(g,x,y,(12-i*.6)*s,COLS[i%6],i%2?'happy':'wow',false)}
+  const p=path(t),q=path(t+.02);rocket(g,p.x,p.y,Math.atan2(q.y-p.y,q.x-p.x),16*s);
+  const rx=w*.82,ry=h*.22;if(cyc>6.6){g.fillStyle='#8a7a8f';g.beginPath();g.arc(rx-(cyc-6.6)*w*.25,ry+(cyc-6.6)*h*.25,12*s,0,TAU);g.fill()}
+  text(g,'×'+count,w*.1,h*.14,22*s,'#ffc94a','left')},
+ ghost(g,w,h,t){sky(g,w,h,t,'#14325a88');const s=Math.min(w,h)/300;
+  const P=[{x:w*.3,y:h*.75,r:20*s,c:'#4fd1a5'},{x:w*.68,y:h*.5,r:18*s,c:'#ffc94a'},{x:w*.34,y:h*.22,r:19*s,c:'#b48cff'}];
+  for(const p of P)planet(g,p.x,p.y,p.r,p.c);
+  const T=t%4.4,run=[[0,'#ff6b5b',1,'You'],[.6,'#9fe8ff',.45,'Sam 412'],[-.55,'#ffc94a',.45,'Yesterday']];
+  for(const [off,col,al,name] of run){const tt=Math.max(0,T+off),H=hopper(P,tt,1.1,.4);if(off<0&&H.k>=2)continue;if(H.k>2||(H.k===2&&H.fly))continue;
+    let x=H.x,y=H.y;if(off<0&&H.k===1&&H.fly){x+=H.q*40*s;y+=H.q*10*s;if(H.q>.6){g.globalAlpha=.5;g.fillStyle='#ffffff';for(let i=0;i<6;i++){g.beginPath();g.arc(x+Math.cos(i)*10*s*H.q,y+Math.sin(i)*10*s*H.q,2*s,0,TAU);g.fill()}g.globalAlpha=1;continue}}
+    rocket(g,x,y,H.ang,14*s,al,col,H.fly?1.3:.3);g.globalAlpha=al<1?.8:1;g.font=`600 ${12*s}px Fredoka,system-ui,sans-serif`;g.textAlign='center';g.fillStyle=col;g.fillText(name,x,y-18*s);g.globalAlpha=1}
+  g.fillStyle='#ffffff14';g.fillRect(w*.54,h*.88,w*.42,26*s);text(g,'Daily cosmos · 12 Dec',w*.56,h*.88+18*s,13*s,'#fff4ea','left')},
+ home(g,w,h,t){sky(g,w,h,t,'#5e2a1d66');const s=Math.min(w,h)/300,cx=w*.5,cy=h*.52;
+  const sun=g.createRadialGradient(cx,cy,0,cx,cy,60*s);sun.addColorStop(0,'#ffd23f88');sun.addColorStop(1,'#ffd23f00');g.fillStyle=sun;g.beginPath();g.arc(cx,cy,60*s,0,TAU);g.fill();
+  planet(g,cx,cy,22*s,'#ffc94a','happy',false);
+  const cyc=t%8,orbs=[[46,'#ff6b5b',.9],[70,'#4fd1a5',.6],[94,'#5bc0ff',.45],[118,'#b48cff',.33]];
+  orbs.forEach(([R,c,sp],i)=>{R*=s;g.strokeStyle='#ffffff14';g.lineWidth=1;g.beginPath();g.ellipse(cx,cy,R,R*.55,0,0,TAU);g.stroke();
+    if(i===3&&cyc<2.5){const k=cyc/2.5,x=w*1.05+(cx+R-w*1.05)*k,y=-20+(cy+20)*k;planet(g,x,y,9*s,c,'wow',false);return}
+    const a=t*sp+i*1.7;planet(g,cx+Math.cos(a)*R,cy+Math.sin(a)*R*.55,(9+i)*s,c,i%2?'wow':'happy',false);
+    if(i===1){g.fillStyle='#2a0f22';const x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R*.55-(10+i)*s;g.fillRect(x-6*s,y-2*s,12*s,3*s);g.fillRect(x-4*s,y-9*s,8*s,7*s)}});
+  for(let i=0;i<3;i++){const a=t*.4+i*2.1,x=cx+Math.cos(a)*140*s,y=cy+Math.sin(a)*70*s;g.fillStyle='#f4f4f8';g.beginPath();g.arc(x,y,5*s,0,TAU);g.fill();g.fillStyle='#3ad1ff';g.beginPath();g.ellipse(x+1,y,3*s,2.2*s,0,0,TAU);g.fill()}
+  text(g,'+4 / day',w*.94,h*.12,15*s,'#9fe8ff','right')},
+ build(g,w,h,t){g.fillStyle='#120c26';g.fillRect(0,0,w,h);const s=Math.min(w,h)/300,cyc=t%7.5;
+  g.fillStyle='#ffffff18';for(let x=16;x<w;x+=22*s)for(let y=16;y<h*.82;y+=22*s)g.fillRect(x,y,2,2);
+  const tb=h*.86;g.fillStyle='#ffffff10';g.fillRect(0,tb,w,h-tb);
+  const tools=[['#ff6b5b','p'],['#000','h'],['#3ad1ff','w']];tools.forEach(([c,k],i)=>{const x=w*(.3+i*.2),y=(tb+h)/2;g.fillStyle='#ffffff14';g.beginPath();g.arc(x,y,16*s,0,TAU);g.fill();
+    g.fillStyle=c;g.beginPath();g.arc(x,y,9*s,0,TAU);g.fill();if(k==='h'){g.strokeStyle='#b48cff';g.lineWidth=2;g.stroke()}if(k==='w'){g.strokeStyle='#ff9f1c';g.lineWidth=2;g.stroke()}});
+  const P1={x:w*.3,y:h*.66},P2={x:w*.7,y:h*.22},HO={x:w*.6,y:h*.5};
+  const ease=k=>k<0?0:k>1?1:k*k*(3-2*k),lerp=(a,b,k)=>a+(b-a)*k;
+  planet(g,P1.x,P1.y,20*s,'#4fd1a5');
+  const k1=ease((cyc-.3)/1.4),px=lerp(w*.3,P2.x,k1),py=lerp(tb+18*s,P2.y,k1);if(cyc>.3)planet(g,px,py,18*s,'#ff6b5b',k1<1?'wow':'happy');
+  const k2=ease((cyc-2.2)/1.3),hx=lerp(w*.5,HO.x,k2),hy=lerp(tb+18*s,HO.y,k2);if(cyc>2.2){const gr=g.createRadialGradient(hx,hy,5*s,hx,hy,40*s);gr.addColorStop(0,'#b48cff66');gr.addColorStop(1,'#b48cff00');g.fillStyle=gr;g.beginPath();g.arc(hx,hy,40*s,0,TAU);g.fill();g.fillStyle='#000';g.beginPath();g.arc(hx,hy,8*s,0,TAU);g.fill();g.strokeStyle='#ffd7f0';g.lineWidth=1.5;g.stroke()}
+  let cur=null;if(cyc<1.7)cur=[px,py];else if(cyc<3.5)cur=[hx,hy];
+  if(cur){g.fillStyle='#fff4ea';g.beginPath();g.arc(cur[0]+14*s,cur[1]+16*s,7*s,0,TAU);g.fill();g.globalAlpha=.4;g.beginPath();g.arc(cur[0]+14*s,cur[1]+16*s,12*s,0,TAU);g.fill();g.globalAlpha=1}
+  if(cyc>3.8){const k=Math.min(1,(cyc-3.8)/1.6),sx=P1.x+20*s*1.9*.7,sy=P1.y-20*s*1.9*.7;const cxp=w*.72,cyp=h*.62,x=(1-k)**2*sx+2*(1-k)*k*cxp+k*k*P2.x,y=(1-k)**2*sy+2*(1-k)*k*cyp+k*k*(P2.y+30*s),
+    x2=(1-k)**2*sx+2*(1-k)*k*cxp+(k+.01)**2*P2.x,y2=(1-k)**2*sy+2*(1-k)*k*cyp+(k+.01)**2*(P2.y+30*s);rocket(g,x,y,Math.atan2(y2-y,x2-x),14*s,1,'#ff6b5b',1.2)}
+  g.fillStyle=cyc>3.6?'#ffc94a':'#ffffff22';g.beginPath();g.roundRect?g.roundRect(w*.72,h*.04,w*.24,26*s,13*s):g.rect(w*.72,h*.04,w*.24,26*s);g.fill();
+  text(g,cyc>3.6?'Playing':'Share',w*.84,h*.04+18*s,13*s,cyc>3.6?'#2a1a00':'#fff4ea')}
+};
+
+const items=IDEAS.map(d=>{const c=document.getElementById('cv-'+d.id);return {c,g:c.getContext('2d'),f:DEMOS[d.id],w:0,h:0}});
+const fit=()=>{for(const it of items){const r=it.c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);it.w=r.width;it.h=r.height;it.c.width=Math.round(r.width*dpr);it.c.height=Math.round(r.height*dpr);it.g.setTransform(dpr,0,0,dpr,0,0)}};
+const ro=new ResizeObserver(fit);for(const it of items)ro.observe(it.c);fit();
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const vis=new Map();const io=new IntersectionObserver(es=>{for(const e of es)vis.set(e.target,e.isIntersecting)});for(const it of items)io.observe(it.c);
+function frame(ms){const t=still.matches?2.2:ms/1000;for(const it of items){if(it.w&&vis.get(it.c)!==false){try{it.f(it.g,it.w,it.h,t)}catch(e){}}}if(!still.matches)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);still.addEventListener?.('change',()=>requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>
