@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orbit Hop big ideas</title>
-<meta name="claude:search" content="A visual pitch of five big ideas for the one-tap space game Orbit Hop. Each idea has a looping animated demo drawn in the game's style, a one-line pitch, why it is fun, which design principle it bends and a rough size. Ideas cover rhythm play, a planet parade, ghost races, a home universe and a level builder.">
+<title>Orbit Hop next ideas</title>
+<meta name="claude:search" content="A visual pitch of five small ideas for the one-tap space game Orbit Hop, each with a looping animated sketch in the game's style. Ideas: beat-synced Fever, chain moons that follow your rocket, a ghost of yesterday's run, a sun slingshot and a comet ride.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -34,31 +34,31 @@ footer{color:var(--dim);font-size:14px}
 </head>
 <body>
 <header class="band">
-  <h1>Five wilder Orbit Hops</h1>
-  <p class="lede">Each idea pushes the game along a different line: how it feels, what one run becomes, who you play with, what you keep, and who makes the levels. The loops below are quick sketches, not the real game.</p>
-  <div class="pick">My pick to try first: <b>Rhythm cosmos</b>, then <b>Ghost duel</b></div>
+  <h1>Five next steps for Orbit Hop</h1>
+  <p class="lede">Smaller ideas that fit inside the game you already play: same rocket, same one tap, same look. Each sketch loops; none of them are in the game yet.</p>
+  <div class="pick">My pick to try first: <b>Chain moons</b>, then <b>Sun slingshot</b></div>
 </header>
 
 <main class="band grid" id="ideas"></main>
 
-<footer class="band">Every demo is drawn live in the page. Sizes are rough: S is a day or two, M about a week, L a few weeks and a server.</footer>
+<footer class="band">Every demo is drawn live in the page. Sizes are rough: S is about a day, M a few days.</footer>
 
 <script>
 {
 const IDEAS=[
- {id:'rhythm',t:'Rhythm cosmos',one:'The music is the level. Planets pulse on the beat, and hopping on the beat lands bigger and lights the whole sky.',
-  fun:'Timing stops being a guess. You start nodding along, and a perfect run feels like playing a song.',bend:'Momentum is the hero (2): the beat joins it.',money:'Extra song packs that each grow their own cosmos.',size:'M'},
- {id:'parade',t:'Planet parade',one:'Every planet you land on detaches and follows you. Your run becomes a growing conga line of smiling planets swinging behind the rocket.',
-  fun:'Progress you can see and lose. Near misses get scary because an asteroid knocks the tail off.',bend:'Short runs (7): the parade is the score.',money:'Parade hats and trails.',size:'M'},
- {id:'ghost',t:'Ghost duel',one:'Everyone flies the same cosmos today. Race see-through ghosts of your friends and of yesterday’s you, then send a link: beat my 412.',
-  fun:'Someone to beat on every hop, without anyone needing to be online at the same time.',bend:'One tap (1) stays; the cosmos stops being random once a day.',money:'Grows the game by link-sharing.',size:'L'},
- {id:'home',t:'Your little universe',one:'Planets you land perfectly and astronauts you rescue move into your home system. The menu becomes a solar system that is yours.',
-  fun:'A reason to come back that isn’t a number. Your planets remember you, wave, and grow little hats.',bend:'Your rocket is yours (8), now the whole sky is.',money:'Decorations and rare planet species.',size:'M'},
- {id:'build',t:'Build a cosmos',one:'Drag planets, black holes and wormholes onto a board, press play, and share it as a link. Players earn stardust when others finish their level.',
-  fun:'The best levels will be ones you’d never design: players will make cruel, clever and silly ones.',bend:'Easy to start (feeling): making is a second game.',money:'A creator pass with special pieces.',size:'L'}];
+ {id:'beat',t:'Beat Fever',one:'During Fever the planets pulse with the music. Hop on the beat and it counts triple.',
+  fun:'Fever turns into a little rhythm game, and the tunes you already like become part of the play.',bend:'Still one tap; timing gets a second layer only while Fever lasts.',size:'S'},
+ {id:'moons',t:'Chain moons',one:'Each quick hop in a chain sends a small moon from that planet to follow you. Break the chain and they drift home.',
+  fun:'You can see your chain growing behind you, so keeping it feels precious.',bend:'Replaces the pips with something in the world (principle 5).',size:'S'},
+ {id:'ghost',t:'Yesterday\u2019s ghost',one:'One shared cosmos a day. Your best run from yesterday flies alongside you as a see-through ghost.',
+  fun:'Someone to beat on every hop, with no accounts or servers: the ghost is just your own replay.',bend:'The cosmos stops being random once a day (principle 7).',size:'M'},
+ {id:'sling',t:'Sun slingshot',one:'Skim past a sun without landing and it flings you onward faster, worth a gravity assist bonus.',
+  fun:'A daring near miss becomes a move you can choose, and it feels great when it works.',bend:'Momentum is the hero (2), now with a risky shortcut.',size:'S'},
+ {id:'comet',t:'Comet ride',one:'Now and then a comet streaks across. Touch its tail and you ride it for a moment, scooping up the stardust it sheds.',
+  fun:'A short free ride and a burst of stardust, a pleasant surprise in the middle of a run.',bend:'Adds one rare moment, no new controls.',size:'S'}];
 document.getElementById('ideas').innerHTML=IDEAS.map((d,i)=>`<article class="${i?'':'top'}"><canvas id="cv-${d.id}" aria-label="Animated sketch of ${d.t}"></canvas><div class="txt">
  <h2><span class="n">${i+1}</span>${d.t}</h2><p class="one">${d.one}</p>
- <dl><dt>Why fun</dt><dd>${d.fun}</dd><dt>Bends</dt><dd>${d.bend}</dd><dt>Money</dt><dd>${d.money}</dd><dt>Size</dt><dd><span class="size">${d.size}</span></dd></dl></div></article>`).join('');
+ <dl><dt>Why fun</dt><dd>${d.fun}</dd><dt>Bends</dt><dd>${d.bend}</dd><dt>Size</dt><dd><span class="size">${d.size}</span></dd></dl></div></article>`).join('');
 
 const TAU=Math.PI*2,COLS=['#ff6b5b','#4fd1a5','#5bc0ff','#ffc94a','#b48cff','#ff9fe0'];
 const STARS=[...Array(70)].map(()=>[Math.random(),Math.random(),Math.random()*1.4+.4,Math.random()*6]);
@@ -88,58 +88,43 @@ function hopper(P,t,orbit,fly){const seg=orbit+fly,n=P.length,k=Math.floor(t/seg
   return {x:sx+(ex-sx)*q,y:sy+(ey-sy)*q,ang:Math.atan2(ey-sy,ex-sx),fly:1,k,q}}
 
 const DEMOS={
- rhythm(g,w,h,t){const bpm=100,bt=60/bpm,beat=t/bt,ph=beat%1,pulse=Math.max(0,1-ph*3);
-  sky(g,w,h,t,`hsla(${280+40*Math.sin(t*.5)},70%,40%,${.35+.25*pulse})`);
-  const s=Math.min(w,h)/300,P=[{x:w*.28,y:h*.66,r:26*s,c:'#ff6b5b'},{x:w*.72,y:h*.36,r:24*s,c:'#5bc0ff'}];
-  for(const p of P){const r=p.r*(1+.08*pulse);g.strokeStyle=p.c;g.globalAlpha=pulse*.6;g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,r*1.9+ph*30*s,0,TAU);g.stroke();g.globalAlpha=1;planet(g,p.x,p.y,r,p.c,pulse>.6?'wow':'happy')}
-  const H=hopper(P,t,bt*4-.25,.25);
-  if(H.fly){for(let i=0;i<10;i++){g.fillStyle=`hsl(${(i*36+t*200)%360} 90% 65%)`;g.beginPath();g.arc(H.x-Math.cos(H.ang)*i*6*s,H.y-Math.sin(H.ang)*i*6*s,(4-i*.3)*s,0,TAU);g.fill()}}
-  rocket(g,H.x,H.y,H.ang,16*s,1,'#ff6b5b',H.fly?1.6:.3);
-  const since=(t%(bt*4));if(since<.7){text(g,'on beat ×2',w*.5,h*.16,20*s,'#ffc94a')}
-  const bars=16,bw=w/bars;for(let i=0;i<bars;i++){const v=(.25+.75*Math.abs(Math.sin(i*1.7+beat*Math.PI)))*(.5+.5*pulse);g.fillStyle=`hsla(${280+i*8},90%,65%,.55)`;g.fillRect(i*bw+2,h-v*h*.14,bw-4,v*h*.14)}},
- parade(g,w,h,t){sky(g,w,h,t,'#1d4a6e77');const s=Math.min(w,h)/300,L=7,cyc=t%9,count=Math.min(6,1+Math.floor(cyc/1.2));
-  const path=u=>({x:w*.5+Math.sin(u*1.1)*w*.36,y:h*.5+Math.sin(u*2.2)*h*.28});
-  const lost=cyc>7.6;
-  for(let i=count;i>=1;i--){const u=t-i*.16,p=path(u);let x=p.x,y=p.y;if(lost&&i>=3){const k=(cyc-7.6)*1.4;x+=(i-2)*k*30*s;y+=k*k*40*s}planet(g,x,y,(12-i*.6)*s,COLS[i%6],i%2?'happy':'wow',false)}
-  const p=path(t),q=path(t+.02);rocket(g,p.x,p.y,Math.atan2(q.y-p.y,q.x-p.x),16*s);
-  const rx=w*.82,ry=h*.22;if(cyc>6.6){g.fillStyle='#8a7a8f';g.beginPath();g.arc(rx-(cyc-6.6)*w*.25,ry+(cyc-6.6)*h*.25,12*s,0,TAU);g.fill()}
-  text(g,'×'+count,w*.1,h*.14,22*s,'#ffc94a','left')},
+ beat(g,w,h,t){const bt=60/112,beat=t/bt,ph=beat%1,pulse=Math.max(0,1-ph*3);
+  sky(g,w,h,t,`hsla(${(t*90)%360},80%,45%,${.25+.25*pulse})`);
+  const s=Math.min(w,h)/300,P=[{x:w*.3,y:h*.68,r:24*s,c:'#ff6b5b'},{x:w*.7,y:h*.4,r:22*s,c:'#5bc0ff'}];
+  for(const p of P){const r=p.r*(1+.1*pulse);g.strokeStyle=`hsl(${(t*200)%360} 90% 70%)`;g.globalAlpha=pulse*.7;g.lineWidth=2.5;g.beginPath();g.arc(p.x,p.y,r*1.9+ph*26*s,0,TAU);g.stroke();g.globalAlpha=1;planet(g,p.x,p.y,r,p.c,pulse>.6?'wow':'happy')}
+  const H=hopper(P,t,bt*2-.25,.25);
+  if(H.fly)for(let i=0;i<10;i++){g.fillStyle=`hsl(${(i*36+t*200)%360} 90% 65%)`;g.beginPath();g.arc(H.x-Math.cos(H.ang)*i*6*s,H.y-Math.sin(H.ang)*i*6*s,(4-i*.3)*s,0,TAU);g.fill()}
+  rocket(g,H.x,H.y,H.ang,15*s,1,'#ff6b5b',H.fly?1.6:.3);
+  for(let i=0;i<5;i++){g.fillStyle=`hsl(${(t*300+i*40)%360} 95% 68%)`;g.beginPath();g.arc(16*s+i*15*s,20*s,5*s,0,TAU);g.fill()}
+  if(t%(bt*2)<.6)text(g,'×3',w*.7,h*.2,22*s,'#ffc94a')},
+ moons(g,w,h,t){sky(g,w,h,t,'#1d4a6e66');const s=Math.min(w,h)/300;
+  const P=[{x:w*.25,y:h*.78,r:18*s,c:'#4fd1a5'},{x:w*.7,y:h*.6,r:17*s,c:'#ffc94a'},{x:w*.32,y:h*.36,r:17*s,c:'#b48cff'},{x:w*.72,y:h*.14,r:16*s,c:'#ff6b5b'}];
+  const T=t%7,H=hopper(P,T,.9,.35);for(const p of P)planet(g,p.x,p.y,p.r,p.c);
+  const n=Math.min(3,H.k+(H.fly?0:0)),hist=[];for(let i=1;i<=n;i++){const q=hopper(P,Math.max(0,T-i*.28),.9,.35);g.fillStyle=['#d9d4e6','#c9e7ff','#ffe2b8'][i-1];g.beginPath();g.arc(q.x,q.y,5*s,0,TAU);g.fill();g.fillStyle='#a9a3bb';g.beginPath();g.arc(q.x-1.5*s,q.y-1*s,1.6*s,0,TAU);g.fill()}
+  if(H.k<3)rocket(g,H.x,H.y,H.ang,14*s,1,'#ff6b5b',H.fly?1.3:.3);
+  text(g,'chain '+(n+1),w*.06,h*.1,15*s,'#ff6b8a','left')},
  ghost(g,w,h,t){sky(g,w,h,t,'#14325a88');const s=Math.min(w,h)/300;
   const P=[{x:w*.3,y:h*.75,r:20*s,c:'#4fd1a5'},{x:w*.68,y:h*.5,r:18*s,c:'#ffc94a'},{x:w*.34,y:h*.22,r:19*s,c:'#b48cff'}];
   for(const p of P)planet(g,p.x,p.y,p.r,p.c);
-  const T=t%4.4,run=[[0,'#ff6b5b',1,'You'],[.6,'#9fe8ff',.45,'Sam 412'],[-.55,'#ffc94a',.45,'Yesterday']];
-  for(const [off,col,al,name] of run){const tt=Math.max(0,T+off),H=hopper(P,tt,1.1,.4);if(off<0&&H.k>=2)continue;if(H.k>2||(H.k===2&&H.fly))continue;
-    let x=H.x,y=H.y;if(off<0&&H.k===1&&H.fly){x+=H.q*40*s;y+=H.q*10*s;if(H.q>.6){g.globalAlpha=.5;g.fillStyle='#ffffff';for(let i=0;i<6;i++){g.beginPath();g.arc(x+Math.cos(i)*10*s*H.q,y+Math.sin(i)*10*s*H.q,2*s,0,TAU);g.fill()}g.globalAlpha=1;continue}}
-    rocket(g,x,y,H.ang,14*s,al,col,H.fly?1.3:.3);g.globalAlpha=al<1?.8:1;g.font=`600 ${12*s}px Fredoka,system-ui,sans-serif`;g.textAlign='center';g.fillStyle=col;g.fillText(name,x,y-18*s);g.globalAlpha=1}
-  g.fillStyle='#ffffff14';g.fillRect(w*.54,h*.88,w*.42,26*s);text(g,'Daily cosmos · 12 Dec',w*.56,h*.88+18*s,13*s,'#fff4ea','left')},
- home(g,w,h,t){sky(g,w,h,t,'#5e2a1d66');const s=Math.min(w,h)/300,cx=w*.5,cy=h*.52;
-  const sun=g.createRadialGradient(cx,cy,0,cx,cy,60*s);sun.addColorStop(0,'#ffd23f88');sun.addColorStop(1,'#ffd23f00');g.fillStyle=sun;g.beginPath();g.arc(cx,cy,60*s,0,TAU);g.fill();
-  planet(g,cx,cy,22*s,'#ffc94a','happy',false);
-  const cyc=t%8,orbs=[[46,'#ff6b5b',.9],[70,'#4fd1a5',.6],[94,'#5bc0ff',.45],[118,'#b48cff',.33]];
-  orbs.forEach(([R,c,sp],i)=>{R*=s;g.strokeStyle='#ffffff14';g.lineWidth=1;g.beginPath();g.ellipse(cx,cy,R,R*.55,0,0,TAU);g.stroke();
-    if(i===3&&cyc<2.5){const k=cyc/2.5,x=w*1.05+(cx+R-w*1.05)*k,y=-20+(cy+20)*k;planet(g,x,y,9*s,c,'wow',false);return}
-    const a=t*sp+i*1.7;planet(g,cx+Math.cos(a)*R,cy+Math.sin(a)*R*.55,(9+i)*s,c,i%2?'wow':'happy',false);
-    if(i===1){g.fillStyle='#2a0f22';const x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R*.55-(10+i)*s;g.fillRect(x-6*s,y-2*s,12*s,3*s);g.fillRect(x-4*s,y-9*s,8*s,7*s)}});
-  for(let i=0;i<3;i++){const a=t*.4+i*2.1,x=cx+Math.cos(a)*140*s,y=cy+Math.sin(a)*70*s;g.fillStyle='#f4f4f8';g.beginPath();g.arc(x,y,5*s,0,TAU);g.fill();g.fillStyle='#3ad1ff';g.beginPath();g.ellipse(x+1,y,3*s,2.2*s,0,0,TAU);g.fill()}
-  text(g,'+4 / day',w*.94,h*.12,15*s,'#9fe8ff','right')},
- build(g,w,h,t){g.fillStyle='#120c26';g.fillRect(0,0,w,h);const s=Math.min(w,h)/300,cyc=t%7.5;
-  g.fillStyle='#ffffff18';for(let x=16;x<w;x+=22*s)for(let y=16;y<h*.82;y+=22*s)g.fillRect(x,y,2,2);
-  const tb=h*.86;g.fillStyle='#ffffff10';g.fillRect(0,tb,w,h-tb);
-  const tools=[['#ff6b5b','p'],['#000','h'],['#3ad1ff','w']];tools.forEach(([c,k],i)=>{const x=w*(.3+i*.2),y=(tb+h)/2;g.fillStyle='#ffffff14';g.beginPath();g.arc(x,y,16*s,0,TAU);g.fill();
-    g.fillStyle=c;g.beginPath();g.arc(x,y,9*s,0,TAU);g.fill();if(k==='h'){g.strokeStyle='#b48cff';g.lineWidth=2;g.stroke()}if(k==='w'){g.strokeStyle='#ff9f1c';g.lineWidth=2;g.stroke()}});
-  const P1={x:w*.3,y:h*.66},P2={x:w*.7,y:h*.22},HO={x:w*.6,y:h*.5};
-  const ease=k=>k<0?0:k>1?1:k*k*(3-2*k),lerp=(a,b,k)=>a+(b-a)*k;
-  planet(g,P1.x,P1.y,20*s,'#4fd1a5');
-  const k1=ease((cyc-.3)/1.4),px=lerp(w*.3,P2.x,k1),py=lerp(tb+18*s,P2.y,k1);if(cyc>.3)planet(g,px,py,18*s,'#ff6b5b',k1<1?'wow':'happy');
-  const k2=ease((cyc-2.2)/1.3),hx=lerp(w*.5,HO.x,k2),hy=lerp(tb+18*s,HO.y,k2);if(cyc>2.2){const gr=g.createRadialGradient(hx,hy,5*s,hx,hy,40*s);gr.addColorStop(0,'#b48cff66');gr.addColorStop(1,'#b48cff00');g.fillStyle=gr;g.beginPath();g.arc(hx,hy,40*s,0,TAU);g.fill();g.fillStyle='#000';g.beginPath();g.arc(hx,hy,8*s,0,TAU);g.fill();g.strokeStyle='#ffd7f0';g.lineWidth=1.5;g.stroke()}
-  let cur=null;if(cyc<1.7)cur=[px,py];else if(cyc<3.5)cur=[hx,hy];
-  if(cur){g.fillStyle='#fff4ea';g.beginPath();g.arc(cur[0]+14*s,cur[1]+16*s,7*s,0,TAU);g.fill();g.globalAlpha=.4;g.beginPath();g.arc(cur[0]+14*s,cur[1]+16*s,12*s,0,TAU);g.fill();g.globalAlpha=1}
-  if(cyc>3.8){const k=Math.min(1,(cyc-3.8)/1.6),sx=P1.x+20*s*1.9*.7,sy=P1.y-20*s*1.9*.7;const cxp=w*.72,cyp=h*.62,x=(1-k)**2*sx+2*(1-k)*k*cxp+k*k*P2.x,y=(1-k)**2*sy+2*(1-k)*k*cyp+k*k*(P2.y+30*s),
-    x2=(1-k)**2*sx+2*(1-k)*k*cxp+(k+.01)**2*P2.x,y2=(1-k)**2*sy+2*(1-k)*k*cyp+(k+.01)**2*(P2.y+30*s);rocket(g,x,y,Math.atan2(y2-y,x2-x),14*s,1,'#ff6b5b',1.2)}
-  g.fillStyle=cyc>3.6?'#ffc94a':'#ffffff22';g.beginPath();g.roundRect?g.roundRect(w*.72,h*.04,w*.24,26*s,13*s):g.rect(w*.72,h*.04,w*.24,26*s);g.fill();
-  text(g,cyc>3.6?'Playing':'Share',w*.84,h*.04+18*s,13*s,cyc>3.6?'#2a1a00':'#fff4ea')}
+  const T=t%4.4;for(const [off,col,al,name] of [[0,'#ff6b5b',1,'You'],[.8,'#9fe8ff',.45,'Yesterday']]){const H=hopper(P,Math.max(0,T+off),1.1,.4);if(H.k>2||(H.k===2&&H.fly))continue;
+    rocket(g,H.x,H.y,H.ang,14*s,al,col,H.fly?1.3:.3);g.globalAlpha=al<1?.8:1;g.font=`600 ${12*s}px Fredoka,system-ui,sans-serif`;g.textAlign='center';g.fillStyle=col;g.fillText(name,H.x,H.y+(al<1?28:-18)*s);g.globalAlpha=1}
+  g.fillStyle='#ffffff14';g.fillRect(w*.54,h*.88,w*.42,26*s);text(g,'Today’s cosmos',w*.56,h*.88+18*s,13*s,'#fff4ea','left')},
+ sling(g,w,h,t){sky(g,w,h,t,'#5e2a1d66');const s=Math.min(w,h)/300,sx=w*.55,sy=h*.48,sr=30*s;
+  const sg=g.createRadialGradient(sx,sy,sr*.8,sx,sy,sr*2.4);sg.addColorStop(0,'#ffcf4d66');sg.addColorStop(1,'#ff9f1c00');g.fillStyle=sg;g.beginPath();g.arc(sx,sy,sr*2.4,0,TAU);g.fill();
+  planet(g,sx,sy,sr,'#ffd23f','happy',false);planet(g,w*.2,h*.85,16*s,'#5bc0ff');planet(g,w*.82,h*.12,16*s,'#4fd1a5');
+  const T=(t%3.2)/3.2,pts=[[w*.2+28*s,h*.85-20*s],[sx-sr*2.2,sy+sr*.6],[sx-sr*1.2,sy-sr*1.6],[sx+sr*.9,sy-sr*1.9],[w*.82-24*s,h*.12+24*s]];
+  const k=T<.7?T/.7*3:3+(T-.7)/.3,i=Math.min(3,Math.floor(k)),f=k-i,A=pts[i],B=pts[i+1],x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f;
+  if(i===3)for(let j=1;j<8;j++){g.fillStyle=`rgba(255,201,74,${.6-j*.07})`;g.beginPath();g.arc(x-(B[0]-A[0])*j*.03,y-(B[1]-A[1])*j*.03,(4-j*.4)*s,0,TAU);g.fill()}
+  rocket(g,x,y,Math.atan2(B[1]-A[1],B[0]-A[0]),14*s,1,'#ff6b5b',i===3?2:1);
+  if(i===3)text(g,'gravity assist +5',w*.5,h*.2,15*s,'#ffc94a')},
+ comet(g,w,h,t){sky(g,w,h,t,'#14325a77');const s=Math.min(w,h)/300,T=(t%5)/5,cx_=w*(1.15-1.3*T),cy_=h*(.15+.55*T),ang=Math.atan2(.55*h,-1.3*w);
+  for(let i=0;i<40;i++){const q=i/40,x=cx_-Math.cos(ang)*q*w*.55,y=cy_-Math.sin(ang)*q*w*.55;g.fillStyle=`rgba(159,232,255,${.5*(1-q)})`;g.beginPath();g.arc(x+Math.sin(i+t*4)*2,y,(9*(1-q)+1.5)*s,0,TAU);g.fill()}
+  g.fillStyle='#fff';g.beginPath();g.arc(cx_,cy_,6*s,0,TAU);g.fill();
+  planet(g,w*.25,h*.8,18*s,'#ff6b5b');
+  const ride=T>.35&&T<.75,q=.28,rx=ride?cx_-Math.cos(ang)*q*w*.55:w*.25+30*s,ry=ride?cy_-Math.sin(ang)*q*w*.55-8*s:h*.8-30*s;
+  rocket(g,rx,ry,ride?ang+Math.PI:-1.2,14*s,1,'#ff6b5b',ride?.4:.2);
+  if(ride){for(let i=0;i<4;i++){const a=t*5+i*1.6;g.fillStyle='#bff4ff';g.beginPath();g.arc(rx+Math.cos(a)*16*s,ry+Math.sin(a)*16*s,2.4*s,0,TAU);g.fill()}text(g,'+6',rx,ry-22*s,15*s,'#bff4ff')}}
 };
-
 const items=IDEAS.map(d=>{const c=document.getElementById('cv-'+d.id);return {c,g:c.getContext('2d'),f:DEMOS[d.id],w:0,h:0}});
 const fit=()=>{for(const it of items){const r=it.c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);it.w=r.width;it.h=r.height;it.c.width=Math.round(r.width*dpr);it.c.height=Math.round(r.height*dpr);it.g.setTransform(dpr,0,0,dpr,0,0)}};
 const ro=new ResizeObserver(fit);for(const it of items)ro.observe(it.c);fit();
