@@ -103,6 +103,12 @@ If it fails two or more of these, it probably doesn't belong.
 - **Long-term goals are cosmetic.** Three legendary rockets (Comet, Star shuttle, Nebula) are earned through lifetime milestones and can't be bought. Upgrades now have four levels and cost more, because they were maxed within a few sessions.
 - **Home screen is quieter.** The legend moved behind an ⓘ icon and the teaser modes behind an "Ideas lab" icon. The hangar is the same next-unlock card on the home and end screens. The hangar preview stays pinned while you scroll.
 - **Removed:** the satellite-train flyby and every planet hat. Flybys fade where they cross a planet, and the satellite never shows next to the station.
+- **Wormhole fix.** Sometimes the space station took the gap where a wormhole's exit should open, leaving a mouth that led nowhere. Mouths also could sit inside a planet's orbit, where flying over them did nothing. Both are fixed. Deep wormholes now show a purple exit mouth where you come out, with the tunnel trailing back to where you went in.
+- **Background flybys are gone.** Distant satellites, the telescope, the car and the saucer drifting by looked confusing over the play area. Things are now either part of the world or not there. The Hubble circles some Earth-like planets in a low orbit, and UFOs became a mechanic: a saucer slowly beams an astronaut up, and you can snatch it back first for +5.
+- **Less crowded.** Stardust, power-ups, wormholes, asteroids and black holes are all rarer. Planets that bob up and down get extra room so their orbits never overlap.
+- **Crew is visible.** Rescued astronauts float beside the rocket, clear of the flame, at full size. The ones you drop off stay at the station, waving. Landing on the station with no one aboard costs 5 points.
+- **Duck rocket is legendary** (play 100 runs). The hangar's exit button says Back.
+- **Black holes pull matter in.** Specks spiral inward and vanish at the core.
 
 ## Ideas backlog, filtered by the principles
 
