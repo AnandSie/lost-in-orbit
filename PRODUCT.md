@@ -105,3 +105,13 @@ These go against the principles:
 - Text tutorials. (5)
 - Abstract currencies such as gems, coins or keys. (3)
 - Long cutscenes that interrupt the flow. (2)
+
+- **Wormholes are two-way, and the time warp became a deep wormhole.** Flying over an exit used to do nothing, which felt broken. Now either mouth takes you through, once per pair, and the exit aims you at the nearest planet above. The time warp did the same job ("skip ahead"), so it is now a purple deep wormhole whose tunnel visibly ends on the planet it drops you on.
+- **Astronauts have somewhere to go.** Rescued astronauts ride with you (the HUD shows how many). Every 14–20 planets the space station drifts across a gap. Fly past it to drop them off for stardust, plus a spare rocket if you bring two or more.
+- **Space has life in the background.** Satellites, a telescope, a satellite train, a flying saucer beaming up a cow and a red roadster with a spaceman drift by far behind the action. They are scenery only, so they never compete with pickups.
+- **Removed:** volcanoes, background supernova crosses (they read as tiny satellites), the sun's prominence loops (they read as rings) and planet hats. Solar flares are now short bursts of sparks.
+- **Pickups keep their distance.** New pickups spawn away from each other, and drifting ones nudge apart.
+- **Five songs.** Each run plays the next tune (Orbit, Sunny, Nebula, Alien, Deep); Orbit stays the home theme. The rocket gives a happy "wheee" on Fever and at the station, and planets occasionally say a word when you land.
+- **Upgrades you can see.** The tractor beam shows as a dashed blue ring around the next planet (the grab range), and widens in the hangar per level; the laser line grows per level.
+- **The home screen is your little solar system.** It gains a planet with each mission level. Below it, four teaser tiles (Beat, Parade, Ghosts, Universe) preview possible future modes, with a heart to say you'd play it.
+
