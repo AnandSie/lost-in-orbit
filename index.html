@@ -57,6 +57,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-
 .stats div{font-size:12px;opacity:.75}.stats b{display:block;font-size:22px;opacity:1}
 .label{font-size:14px;opacity:.7;margin:14px 0 8px}
 .missions{width:100%;max-width:330px;background:#ffffff10;border-radius:16px;padding:10px 14px;margin-top:10px;text-align:left}
+#mStart{cursor:pointer;border:2px solid #ffffff30;background:#ffffff14}
+#mStart::after{content:'All levels & records  ›';display:block;margin-top:8px;padding-top:7px;border-top:1px solid #ffffff1a;font-size:13px;font-weight:600;color:var(--sun);text-align:center}
 .missions h2{font-size:14px;margin:0 0 6px;font-weight:700;color:var(--sun);display:flex;justify-content:space-between}
 .missions h2 span{color:var(--ink);opacity:.7;font-weight:500}
 .mi{display:flex;gap:10px;align-items:center;font-size:15px;padding:3px 0}
@@ -89,6 +91,7 @@ summary::-webkit-details-marker{display:none}
 #mus svg{width:22px;height:22px}
 body.home #hud{display:none}
 .corner{position:absolute;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:8px}.corner.l{left:calc(env(safe-area-inset-left) + 14px)}.corner.r{right:calc(env(safe-area-inset-right) + 14px)}
+#resetAll.danger{border-color:#ff6b5b;color:#ff8f80}
 .cb{width:44px;height:44px;border-radius:50%;border:0;background:#00000066;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.cb svg{width:24px;height:24px}
 .side{background:#120a24;z-index:4}.side h2{font-size:30px;margin:0 0 8px;color:var(--sun)}
 .side .legend{max-width:340px}
@@ -134,7 +137,7 @@ body.home #start{justify-content:flex-end;padding-bottom:calc(env(safe-area-inse
 <div id="hud"><div id="hl"><div id="score">0</div><div id="best" aria-label="Best score"></div></div></div>
 
 <div class="card" id="start">
-  <div class="corner l"><button class="cb" id="infoBtn" aria-label="What's what"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  <div class="corner l"><button class="cb" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.6a7.5 7.5 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button class="cb" id="infoBtn" aria-label="What's what"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
   <div class="corner r"><button class="cb" id="labBtn" aria-label="Ideas we might add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4A1.5 1.5 0 0 0 19 19l-5.5-10V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.3 15h9.4L19 19a1.5 1.5 0 0 1-1.3 2H6.3A1.5 1.5 0 0 1 5 19z" fill="#b48cff"/><circle cx="11" cy="17.5" r="1" fill="#fff"/><circle cx="14" cy="16.3" r=".7" fill="#fff"/></svg></button><button class="cb" id="recBtn" aria-label="Records and achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="#ffc94a"/><path d="M7 6H4.5a2.5 3 0 0 0 3 4M17 6h2.5a2.5 3 0 0 1-3 4" fill="none" stroke="#ffc94a" stroke-width="1.8"/><path d="M10.5 14h3l.5 3h-4z" fill="#d39a1e"/><rect x="8" y="17" width="8" height="3" rx="1" fill="#ffc94a"/></svg></button></div>
   <h1>Orbit Hop</h1>
   <p>Tap to launch your rocket and catch the next planet.</p>
@@ -174,12 +177,17 @@ body.home #start{justify-content:flex-end;padding-bottom:calc(env(safe-area-inse
   <h2>What's what</h2>
   <div class="legend">
       <span><i style="background:#9fe8ff"></i>Stardust</span><span><i style="background:#f4f4f8"></i>Astronaut +5</span><span><i style="background:#7dffb0"></i>Space station: land to drop off astronauts</span><span><i style="background:#ffd23f"></i>Sun +5</span>
-      <span><i style="background:#5bc0ff"></i>Shield</span><span><i style="background:#ff6b8a"></i>Magnet</span><span><i style="background:#b48cff"></i>Slow-mo</span>
+      <span><i style="background:#5bc0ff"></i>Shield</span><span><i style="background:#ff6b8a"></i>Magnet</span>
       <span><i style="background:#ffc94a"></i>Spare rocket</span><span><i style="background:#c77dff"></i>Deep wormhole</span><span><i style="background:#3ad1ff;box-shadow:0 0 0 2px #ff9f1c"></i>Wormhole</span>
       <span><i style="background:#000;box-shadow:0 0 0 2px #b48cff"></i>Black hole</span><span><i style="background:#8a7a8f"></i>Asteroid</span><span><i style="background:#d9d4e6"></i>Moon: bonk!</span>
     </div>
     <p class="tip">Ride the big rings. Tiny planets carry stardust. Astronauts ride with you until you land on the space station.</p>
   <button class="btn" data-close="info">Back</button>
+</div>
+<div class="card side" id="settings" hidden>
+  <h2>Settings</h2><p>Start over from scratch: best score, stardust, rockets, upgrades, missions and records.</p>
+  <button class="btn2" id="resetAll">Reset everything</button>
+  <button class="btn" data-close="settings">Back</button>
 </div>
 <div class="card side" id="records" hidden>
   <h2>Records</h2><div id="recs" style="width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center"></div>
@@ -388,7 +396,7 @@ document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&sta
 
 /* ---------- game state ---------- */
 let wallHits=[],planets,gems,holes,pows,rocks,parts,popups,trail,pl,camY,camT,score,state='menu',topIdx,shake,last=0,pendingWorm;
-let stations=[],ufos=[],warpFx=null,crewPath=[],nextISS=14,crew=0,crewFx=0,beamFx=null,fly=null,flyAt=4,song=0,livesFx=0,combo,shield,magnet,slow,fever,lives,flash,banner,toast,zone,gt=0,overAt=0,st,lastCause='drift',runFuel;
+let crewPos=null,stations=[],ufos=[],warpFx=null,crewPath=[],nextISS=14,crew=0,crewFx=0,beamFx=null,fly=null,flyAt=4,song=0,livesFx=0,combo,shield,magnet,slow,fever,lives,flash,banner,toast,zone,gt=0,overAt=0,st,lastCause='drift',runFuel;
 const rocket=()=>ROCKETS.find(r=>r.id===hang.rocket)||ROCKETS[0];
 function flameCol(i=0){const r=rocket();return r.fl==='rainbow'||fever>0?`hsl(${(gt*160+i*16)%360} 95% 66%)`:r.fl}
 
@@ -410,11 +418,11 @@ function orbLocal(p,x,y){ // -> [theta, scale] where scale 1 = on the orbit
 }
 
 function makePlanet(idx,prev){
-  const lvl=Math.min(idx/40,1);
+  const lvl=Math.min(idx/40,1),pd=prev?Math.min(1,((prog&&prog.lvl||1)-1)/14):0; // pilot level makes gaps wider and planets smaller
   const sun=idx>3&&Math.random()<.08&&!(prev&&prev.kind==='sun');
   const sz=Math.random();
   const tiny=!sun&&idx>2&&sz<.1,giant=!sun&&!tiny&&idx>2&&sz>.93;
-  const r=sun?rnd(44,50)*U:tiny?rnd(16,20)*U:giant?rnd(46,54)*U:(rnd(29,38)-9*lvl)*U;
+  const r=sun?rnd(44,50)*U:tiny?rnd(16,20)*U:giant?rnd(46,54)*U:(rnd(29,38)-9*lvl-2*pd)*U;
   const rider=!sun&&!tiny&&idx>3&&Math.random()<.16;
   let orb=r+(sun?32:rnd(28,34))*U,ell=null;
   if(rider){const k=rnd(.5,.62),tl=Math.random()<.3?rnd(1.25,1.45)*(Math.random()<.5?-1:1):rnd(-.9,.9);orb=Math.max(r+40*U,(r+14*U)/k);ell={k,t:tl}}
@@ -422,7 +430,7 @@ function makePlanet(idx,prev){
   if(!sun&&!rider&&idx>2&&Math.random()<Math.min(.7,.25+idx*.02)){const o=idx>10?['slide','bob','bob','circle']:['slide','bob','bob'];mv=pick(o)}
   const vert=m=>m==='bob'||m==='circle';
   const big=sun||rider||giant,pbig=prev&&(prev.kind==='sun'||prev.ell||prev.giant);
-  const gap=(165+Math.random()*70+lvl*40+(vert(mv)?45:0)+(prev&&vert(prev.mv)?45:0)+(prev&&prev.moon?30:0)+(big?30:0)+(pbig?20:0))*U;
+  const gap=(165+Math.random()*70+lvl*40+(vert(mv)?45:0)+(prev&&vert(prev.mv)?45:0)+(prev&&prev.moon?30:0)+(big?30:0)+(pbig?20:0)+pd*22)*U;
   const by=prev?prev.by-gap:0;
   const m=orb+10;
   let x=m+Math.random()*Math.max(0,W-2*m);if(W-2*m<0)x=W/2;
@@ -458,13 +466,14 @@ function makeExtras(a,b){
     const o={x:mouthX(a,b,my),y:my,type:'worm',out:true,t:0,got:false,link:pendingWorm};pows.push(o);pendingWorm.link=o;pendingWorm=null;
   }else if(i>6&&Math.random()<.06){
     const o={x:mouthX(a,b,my),y:my,type:'worm',out:false,t:0,got:false};pows.push(o);pendingWorm=o;
-  }else if(i>3&&Math.random()<.14){
-    const type=pick(['shield','shield','magnet','magnet','slow','slow','heart','heart']);
+  }else if(i>3&&Math.random()<.11){
+    const type=pick(['shield','shield','magnet','magnet','heart','heart']);
     const t=rnd(.4,.6),py=a.by+(b.by-a.by)*t,px=spot(Math.min(W-30,Math.max(30,a.bx+(b.bx-a.bx)*t+rnd(-60,60)*U)),py);if(px!=null)pows.push({x:px,y:py,type,t:Math.random()*6,got:false});
   }else if(i>7&&Math.random()<.06){
     pows.push({x:mouthX(a,b,my),y:my,type:'warp',t:0,got:false,from:a.idx});
   }
-  if(i>6&&Math.random()<Math.min(.22,.07+i*.005)){
+  const pd=Math.min(1,(prog.lvl-1)/14);
+  if(i>6&&Math.random()<Math.min(.22,.07+i*.005)+pd*.03){
     const r=rnd(10,15)*U,y=my+rnd(-15,15)*U;
     if(Math.abs(y-a.by)>a.orb+r+30*U&&Math.abs(y-b.by)>b.orb+r+30*U){
       const pts=[];for(let k=0;k<9;k++)pts.push(rnd(.72,1.1));
@@ -472,7 +481,7 @@ function makeExtras(a,b){
       rocks.push({x:Math.random()*W,y,by:y,r,vx:(Math.random()<.5?-1:1)*(rnd(35,75)+lvl*40)*U,rot:Math.random()*6,spin:rnd(-2,2),pts,mode,amp:mode==='line'?0:Math.max(0,Math.min(30*U,room)),ph:Math.random()*6});
     }
   }
-  if(i>11&&Math.random()<Math.min(.28,.12+i*.004)){
+  if(i>11&&Math.random()<Math.min(.28,.12+i*.004)+pd*.03){
     const mx=(a.bx+b.bx)/2,dx=b.bx-a.bx,dy=b.by-a.by,L=Math.hypot(dx,dy)||1;
     const off=rnd(95,135)*U*(Math.random()<.5?-1:1);
     const x=mx-dy/L*off,y=my+dx/L*off,r=rnd(13,17)*U;
@@ -497,7 +506,7 @@ function fuelPath(p){
   }
 }
 function reset(){
-  planets=[];gems=[];holes=[];pows=[];rocks=[];parts=[];popups=[];trail=[];pendingWorm=null;wallHits=[];stations=[];ufos=[];warpFx=null;crewPath=[];nextISS=rnd(12,16)|0;crew=0;crewFx=0;beamFx=null;
+  planets=[];gems=[];holes=[];pows=[];rocks=[];parts=[];popups=[];trail=[];pendingWorm=null;wallHits=[];stations=[];ufos=[];warpFx=null;crewPath=[];crewPos=null;nextISS=rnd(12,16)|0;crew=0;crewFx=0;beamFx=null;
   score=0;topIdx=0;shake=0;combo=0;shield=upg('shield')>0;magnet=0;slow=0;fever=0;lives=LIVES+upg('life');flash=0;banner=null;toast=null;zone=0;runFuel=0;
   st={hops:0,combo:0,perfect:0,astro:0,iss:0,sun:0,dust:0,score:0,bank:0,close:0,fever:0,power:0,ring:0,tiny:0,worm:0};
   const p0=makePlanet(0,null);Object.assign(p0,{x:W/2,bx:W/2,y:H*.68,by:H*.68,mv:null,ell:null,moon:null,tiny:false,giant:false,hat:null,kind:'crater',c:COLORS[0],r:30*U,orb:60*U});planets.push(p0);
@@ -573,7 +582,7 @@ function dock(p){ // landing on the station: everyone you rescued climbs aboard
   ring(p.x,p.y,'#7dffb0');for(let i=0;i<22;i++)burst(p.x,p.y,i%2?'#7dffb0':'#ffffff',.9);chord([523,659,784,1047],.25,'triangle',.08);whee()}
 function slingshot(){const o=pl.sl;pl.sl=null;if(!o||o.used)return;o.used=true;addScore(3);pop(pl.x,pl.y-30*U,'Slingshot! +3','#d9c8ff',1.05);ring(pl.x,pl.y,'#b48cff');blip(500,.25,'sine',.1,2.6);setTimeout(()=>blip(900,.15,'triangle',.07,1.4),90)}
 function wormhole(o){
-  const e=o.link;if(!e)return;o.got=e.got=true; // one trip per pair, from either side; then it closes
+  const e=o.link;if(!e||!pows.includes(e)||gt<(o.cd||0))return;o.cd=e.cd=gt+3; // a pair stays open both ways, resting a moment after each trip
   ring(pl.x,pl.y,POW.worm.c);for(let i=0;i<16;i++)burst(pl.x,pl.y,POW.worm.c,1);
   pl.x=e.x;pl.y=e.y;pl.wcd=.5;pl.t=0;pl.from=null;trail=[];crewPath=[];
   const T=planets.filter(q=>q.y<e.y-30*U).sort((a,b)=>b.y-a.y)[0]; // the exit aims you at the nearest planet above it
@@ -589,7 +598,7 @@ function die(cause){
     pop(pl.p.x,pl.p.y-pl.p.orb-14*U,'Saved!',POW.shield.c);ring(pl.p.x,pl.p.y,POW.shield.c);
     chord([880,660,880],.15,'square',.05);return;
   }
-  lastCause=cause;lives--;combo=0;fever=0;shake=14;crewPath=[];
+  lastCause=cause;lives--;combo=0;fever=0;shake=14;crewPath=[];crewPos=null;
   for(let i=0;i<30;i++)burst(pl.x,pl.y,i%2?'#ff6b5b':'#ffc94a',1.2);
   if(lives>0){
     pl.st='respawn';pl.rt=.85;blip(260,.3,'sawtooth',.09,.5);
@@ -650,7 +659,7 @@ function update(dt){
     pl.t+=g;pl.bonk-=g;pl.wcd-=g;
     if(pl.boost>0){pl.boost-=g;const v=Math.hypot(pl.vx,pl.vy)||1,nv=Math.min(VMAX*U,v+(VMAX-VMIN)*U/BOOST*g);pl.vx*=nv/v;pl.vy*=nv/v;
       if(Math.random()<.7)burst(pl.x-Math.cos(pl.ang)*16*U,pl.y-Math.sin(pl.ang)*16*U,flameCol(),.35)}
-    const N=4,h=g/N,catchR=((fever>0?22:13)+upg('beam')*5)*U;
+    const N=4,h=g/N,catchR=((fever>0?22:13)+upg('beam')*2.5)*U;
     for(let s=0;s<N&&pl.st==='fly';s++){
       for(const o of holes){
         const dx=o.x-pl.x,dy=o.y-pl.y,d=Math.hypot(dx,dy);
@@ -675,7 +684,7 @@ function update(dt){
         if(!p.iss&&d<p.r+6*U){die('crash');break}
         if(p===pl.from&&pl.t<.3)continue;
         const [,sc]=orbLocal(p,pl.x,pl.y);
-        if(sc*p.orb<p.orb+catchR){if(upg('beam')&&sc*p.orb>p.orb+(catchR-upg('beam')*5*U))beamFx={p,l:.4};capture(p);break}
+        if(sc*p.orb<p.orb+catchR){if(upg('beam')&&sc*p.orb>p.orb+(catchR-upg('beam')*2.5*U))beamFx={p,l:.4};capture(p);break}
       }
     }
     if(pl.st==='fly'){
@@ -1015,24 +1024,20 @@ function icon(type,x,y,s,col){
   else if(type==='magnet')magnetIcon(cx,x,y+s*.1,s*1.15);
   else hourglass(cx,x,y,s*1.05,gt);
 }
+function drawMouth(x,y,R,c1,c2,dir,t,ph){ // a smooth vortex: soft glow, a turning swirl, a deep dark throat, specks falling in
+  const gl=cx.createRadialGradient(x,y,R*.6,x,y,R*2.1);gl.addColorStop(0,c1+'55');gl.addColorStop(1,c1+'00');cx.fillStyle=gl;cx.beginPath();cx.arc(x,y,R*2.1,0,6.283);cx.fill();
+  const d=cx.createRadialGradient(x,y,0,x,y,R);d.addColorStop(0,'#030108');d.addColorStop(.45,'#0a0418');d.addColorStop(.85,c1+'cc');d.addColorStop(1,c2);cx.fillStyle=d;cx.beginPath();cx.arc(x,y,R,0,6.283);cx.fill();
+  if(cx.createConicGradient){for(let L=0;L<2;L++){const cg=cx.createConicGradient(dir*t*(2.2+L*.8)+L*3.14+ph,x,y);
+      cg.addColorStop(0,c2+'dd');cg.addColorStop(.18,c1+'00');cg.addColorStop(.5,c2+'99');cg.addColorStop(.68,c1+'00');cg.addColorStop(1,c2+'dd');
+      cx.globalAlpha=.5-L*.15;cx.fillStyle=cg;cx.beginPath();cx.arc(x,y,R*(.96-L*.2),0,6.283);cx.fill()}cx.globalAlpha=1}
+  const th=cx.createRadialGradient(x,y,0,x,y,R*.62);th.addColorStop(0,'rgba(2,0,6,1)');th.addColorStop(1,'rgba(2,0,6,0)');cx.fillStyle=th;cx.beginPath();cx.arc(x,y,R*.62,0,6.283);cx.fill();
+  for(let i=0;i<8;i++){const k=(t*.5+i/8+ph)%1,rr=R*(1.6-1.4*k),a=dir*(i*.785+k*k*5+t*.6);cx.globalAlpha=(k<.8?k/.8:(1-k)/.2)*.8;cx.fillStyle=c2;cx.beginPath();cx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,(1.8-k)*U,0,6.283);cx.fill()}
+  cx.globalAlpha=1;cx.strokeStyle=c2;cx.lineWidth=1.6*U;cx.beginPath();cx.arc(x,y,R,0,6.283);cx.stroke();
+}
 function drawPow(o,oy,t){
   const x=o.x,y=o.y-oy+Math.sin(t*2.5+o.t)*4,P=POW[o.type];
-  if(o.type==='warp'){ // deep wormhole: a purple mouth whose tunnel ends on a planet further up
-    const R=21*U,c='#c77dff',c2='#ffd6ff';
-    const g=cx.createRadialGradient(x,y,0,x,y,R*1.9);g.addColorStop(0,c+'66');g.addColorStop(1,c+'00');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*1.9,0,6.283);cx.fill();
-    cx.fillStyle='#05020d';cx.beginPath();cx.arc(x,y,R,0,6.283);cx.fill();
-    cx.lineWidth=2.2*U;for(let i=0;i<6;i++){const a=t*3+i*1.047;cx.strokeStyle=i%2?c:c2;cx.beginPath();cx.arc(x,y,R*(.3+i*.12),a,a+2.2);cx.stroke()}
-    cx.strokeStyle=c;cx.lineWidth=3*U;cx.beginPath();cx.arc(x,y,R,0,6.283);cx.stroke();
-    return;
-  }
-  if(o.type==='worm'){ // wormhole: blue mouth in, orange mouth out
-    const R=21*U,c=o.out?'#ff9f1c':'#3ad1ff',c2=o.out?'#ffd23f':'#b9f3ff';
-    const g=cx.createRadialGradient(x,y,0,x,y,R*1.9);g.addColorStop(0,c+'66');g.addColorStop(1,c+'00');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*1.9,0,6.283);cx.fill();
-    cx.fillStyle='#05020d';cx.beginPath();cx.arc(x,y,R,0,6.283);cx.fill();
-    cx.lineWidth=2.2*U;for(let i=0;i<6;i++){const a=(o.out?-1:1)*t*3+i*1.047;cx.strokeStyle=i%2?c:c2;cx.beginPath();cx.arc(x,y,R*(.3+i*.12),a,a+2.2);cx.stroke()}
-    cx.strokeStyle=c;cx.lineWidth=3*U;cx.beginPath();cx.arc(x,y,R,0,6.283);cx.stroke();
-    return;
-  }
+  if(o.type==='warp'){drawMouth(x,y,22*U,'#c77dff','#ffd6ff',1,t,o.t);return} // deep wormhole: its tunnel ends on a planet further up
+  if(o.type==='worm'){if(gt<(o.cd||0))cx.globalAlpha=.4;drawMouth(x,y,21*U,o.out?'#ff9f1c':'#3ad1ff',o.out?'#ffe08a':'#c9f6ff',o.out?-1:1,t,o.t);cx.globalAlpha=1;return} // wormhole pair: blue and orange, both ways
   if(o.type==='slow'||o.type==='heart'){const gc=o.type==='slow'?'180,140,255':'255,205,110',gl=cx.createRadialGradient(x,y,0,x,y,30*U);gl.addColorStop(0,`rgba(${gc},.45)`);gl.addColorStop(1,`rgba(${gc},0)`);
     cx.fillStyle=gl;cx.beginPath();cx.arc(x,y,30*U,0,6.283);cx.fill();
     for(let i=0;i<3;i++){const a=t*1.4+o.t+i*2.09;sparkle(x+Math.cos(a)*22*U,y+Math.sin(a)*18*U,(3.5+1.2*Math.sin(t*5+i))*U,o.type==='slow'?'#e6d8ff':'#fff3b0')}
@@ -1115,9 +1120,7 @@ function draw(){
   if(warpFx){const k=warpFx.l/1.8,x=warpFx.ex,y=warpFx.ey-oy; // the deep wormhole's exit mouth, closing behind you, its tunnel trailing back down
     cx.globalAlpha=Math.min(1,k*1.5);cx.strokeStyle='rgba(199,125,255,.8)';cx.lineWidth=3.5*U;cx.lineCap='round';cx.setLineDash([.1,11*U]);cx.lineDashOffset=t*45*U;
     cx.beginPath();cx.moveTo(x,y);cx.lineTo(warpFx.sx,warpFx.sy-oy);cx.stroke();cx.setLineDash([]);cx.lineDashOffset=0;
-    const R=24*U*Math.min(1,k*1.4);cx.fillStyle='#05020d';cx.beginPath();cx.arc(x,y,R,0,6.283);cx.fill();cx.lineWidth=2.2*U;
-    for(let i=0;i<5;i++){const a=-t*3+i*1.25;cx.strokeStyle=i%2?'#c77dff':'#ffd6ff';cx.beginPath();cx.arc(x,y,R*(.35+i*.13),a,a+2.2);cx.stroke()}
-    cx.strokeStyle='#c77dff';cx.lineWidth=3*U;cx.beginPath();cx.arc(x,y,R,0,6.283);cx.stroke();cx.globalAlpha=1}
+    drawMouth(x,y,24*U*Math.min(1,k*1.4),'#c77dff','#ffd6ff',-1,t,0);cx.globalAlpha=1}
   for(const o of rocks)if(vis(o.y,40))drawRock(o,oy);
   for(const s of gems)if(s.ufo&&!s.got&&vis(s.y,120)){const ux=s.x,uy=s.ufo.y0-80*U-oy,ay=s.y-oy,g=cx.createLinearGradient(0,uy,0,ay+20*U); // the saucer and its tractor beam
     g.addColorStop(0,'rgba(170,255,160,.4)');g.addColorStop(1,'rgba(170,255,160,.05)');cx.fillStyle=g;cx.beginPath();cx.moveTo(ux-9*U,uy+5*U);cx.lineTo(ux+9*U,uy+5*U);cx.lineTo(ux+26*U,ay+22*U);cx.lineTo(ux-26*U,ay+22*U);cx.fill();drawUfo(ux,uy,t)}
@@ -1128,10 +1131,13 @@ function draw(){
     cx.globalAlpha=k*.7;cx.fillStyle=flameCol(trail.length-i);cx.beginPath();cx.arc(q.x,q.y-oy,(1.5+k*(fever>0?7:4.5)*(1+(q.b||0)*.9))*U,0,6.283);cx.fill()}
   cx.globalAlpha=1;
   if(state==='play'&&(pl.st==='orbit'||pl.st==='fly')){const lp=crewPath[crewPath.length-1];if(!lp||Math.hypot(lp.x-pl.x,lp.y-pl.y)>3*U)crewPath.push({x:pl.x,y:pl.y});if(crewPath.length>90)crewPath.shift()}
-  if(crew>0&&crewPath.length>2){const nx=-Math.sin(pl.ang),ny=Math.cos(pl.ang);let px=pl.x+nx*8*U,py=pl.y-oy+ny*8*U; // your rescued astronauts float beside you on a tether, clear of the flame
-    for(let k=0;k<Math.min(crew,5);k++){const q=crewPath[Math.max(0,crewPath.length-1-(k+1)*5)],ax=q.x+nx*30*U,ay=q.y-oy+ny*30*U+Math.sin(t*3+k)*2*U;
-      if(Math.hypot(ax-px,ay-py)<90*U){cx.strokeStyle='#ffffff66';cx.lineWidth=1.4*U;cx.beginPath();cx.moveTo(px,py);cx.lineTo(ax,ay);cx.stroke()}
-      astroMini(ax,ay,11*U,t,k);px=ax;py=ay}}
+  if(crew>0&&(pl.st==='orbit'||pl.st==='fly')){const n=Math.min(crew,5),tg=[];if(crewPos&&crewPos.length!==n)crewPos=null;
+    if(pl.st==='orbit')for(let k=0;k<n;k++)tg.push(orbXY(pl.p,pl.a-pl.dir*(k+1)*.34,1+(30+k*4)*U/pl.p.orb)); // swung out wide, like something on a rope
+    else{const nx=-Math.sin(pl.ang),ny=Math.cos(pl.ang);for(let k=0;k<n;k++){const q=crewPath[Math.max(0,crewPath.length-1-(k+1)*5)]||pl;tg.push([q.x+nx*30*U,q.y+ny*30*U])}}
+    if(!crewPos)crewPos=tg.map(a=>[a[0],a[1]]);
+    let px=pl.x,py=pl.y-oy;
+    for(let k=0;k<n;k++){const c=crewPos[k];c[0]+=(tg[k][0]-c[0])*.16;c[1]+=(tg[k][1]-c[1])*.16;const ax=c[0],ay=c[1]-oy+Math.sin(t*3+k)*2*U;
+      cx.strokeStyle='#ffffff66';cx.lineWidth=1.4*U;cx.beginPath();cx.moveTo(px,py);cx.lineTo(ax,ay);cx.stroke();astroMini(ax,ay,11*U,t,k);px=ax;py=ay}}
   if(pl.st==='orbit'||pl.st==='fly'){
     const x=pl.x,y=pl.y-oy;
     if(pl.st==='orbit'&&state!=='over'){
@@ -1277,9 +1283,12 @@ function drawBay(){ // the hangar: your rocket on its pad, with every upgrade yo
 }
 function bayLoop(){if($('hangar').hidden)return;drawBay();requestAnimationFrame(bayLoop)}
 function openHangar(){renderHangar();$('hangar').hidden=false;$('hangar').scrollTop=0;requestAnimationFrame(bayLoop)}
-for(const [b,c,f] of[['infoBtn','info'],['recBtn','records',renderRecords],['labBtn','lab']])$(b).addEventListener('click',e=>{e.stopPropagation();if(f)f();$(c).hidden=false;$(c).scrollTop=0});
+for(const [b,c,f] of[['setBtn','settings'],['infoBtn','info'],['recBtn','records',renderRecords],['labBtn','lab']])$(b).addEventListener('click',e=>{e.stopPropagation();if(f)f();$(c).hidden=false;$(c).scrollTop=0});
 $('mStart').addEventListener('click',e=>{e.stopPropagation();renderRecords();$('records').hidden=false;$('records').scrollTop=0});
-for(const c of['info','records','lab'])try{$(c).querySelector('[data-close]').addEventListener('click',e=>{e.stopPropagation();$(c).hidden=true})}catch(e){}
+let resetArm=0;$('resetAll').addEventListener('click',e=>{e.stopPropagation();const b=$('resetAll');
+  if(performance.now()-resetArm>3000){resetArm=performance.now();b.textContent='Tap again to erase it all';b.classList.add('danger');setTimeout(()=>{b.textContent='Reset everything';b.classList.remove('danger')},3000);return}
+  try{for(const k of Object.keys(localStorage))if(k.startsWith('orbitHop'))localStorage.removeItem(k)}catch(_){}location.reload()});
+for(const c of['settings','info','records','lab'])try{$(c).querySelector('[data-close]').addEventListener('click',e=>{e.stopPropagation();$(c).hidden=true})}catch(e){}
 $('hangBtn2').addEventListener('click',e=>{e.stopPropagation();openHangar()});
 $('hBack').addEventListener('click',e=>{e.stopPropagation();$('hangar').hidden=true;updateFuel()});
 renderMissions($('mStart'));updateFuel();

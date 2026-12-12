@@ -114,6 +114,11 @@ If it fails two or more of these, it probably doesn't belong.
 - **Hangar.** The duck is the ultimate rocket, earned by owning every other one, and sits last. There's no "Owned" or "Flying" text: the yellow border shows what you fly. The tip line is gone.
 - **Levels you can see.** Records starts with a pilot-level track and what each level gives. Tapping the missions card on the home screen opens it.
 - **Fix:** after a crash, your crew no longer appears back where you found them.
+- **Slow-mo removed.** It slowed time while Fever sped the music up, so the two fought each other. Fever stays as the one special state. The hourglass art is kept in the code in case it returns as something else.
+- **Wormhole pairs stay open.** Blue and orange work both ways, as often as you like, with a 3-second rest after each trip so they can't be farmed. Only the purple deep wormhole closes behind you. Mouths are now smooth swirling vortices.
+- **Crew physics.** While you orbit, your astronauts swing on the outside, trailing behind like something on a rope. In flight they float beside you. They glide between the two, and restart beside you after a crash.
+- **Difficulty that keeps up with you.** Simulated bots with a maxed tractor beam and laser sight reached about twice as many planets. The beam now helps half as much per level. As your pilot level rises (fully by level 15), gaps get a little wider, planets a little smaller, and asteroids and black holes a little more common.
+- **Settings** (gear on the home screen) has Reset everything, with a second tap to confirm. The missions card on the home screen now reads as a button: "All levels & records ›".
 
 ## Ideas backlog, filtered by the principles
 
