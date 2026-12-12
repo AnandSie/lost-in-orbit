@@ -1,4 +1,4 @@
-# Orbit Hop: product vision
+# Lost in Orbit (formerly Orbit Hop): product vision
 
 ## The one-line pitch
 
@@ -128,6 +128,12 @@ If it fails two or more of these, it probably doesn't belong.
 - **Wormhole lines never cross a planet.** A pair opens on the side of the middle planet with room, and the exit stays on that side.
 - **Difficulty, corrected.** Upgrades make the game easier for good (tractor beam back to full strength, no pilot-level penalty). Each run keeps getting harder past planet 40: wider gaps, smaller planets, more hazards.
 - The end screen's missions card opens levels and records, like the home screen's.
+- **Renamed to Lost in Orbit.** It fits what you do: rescue astronauts and hop between planets. Saved progress keeps its old storage keys, so nobody loses anything.
+- **Fever is harder to reach:** 7 quick hops in a row instead of 5. Simulated players now reach it about half as often.
+- **Wormhole lines stay clear.** Both mouths of a pair sit on the same side of the planet between them, well away from it, and that planet never falls into a black hole's orbit. So the line between the mouths can't cross it.
+- **Everything orbits.** Moving planets loop on small ellipses instead of sliding back and forth. Giants and suns drift on slow little orbits. Planets near a black hole circle it, all turning the same way, and slowly spiral in. The orbit shows as a faint arc.
+  - The first try moved them too fast: simulated hole deaths tripled, because paths swung over the hole. Now they turn about a degree a second, only while on screen, which keeps hole deaths close to before.
+- **Linger and it eats you.** Stay 10 seconds on one planet and a black hole forms beside it. Your planet starts falling in, and if you're still there when it gets close, you're pulled out of orbit and in.
 
 ## Ideas backlog, filtered by the principles
 
