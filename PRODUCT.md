@@ -141,6 +141,8 @@ If it fails two or more of these, it probably doesn't belong.
 - Stardust and astronauts fall into black holes more slowly, and the pull of a new hole on your planet starts gentler.
 - The test players now settle for a rougher aim the longer they wait, like people do. With that, the new-hole rule costs about 10–20% of a run.
 
+- **2026-12-12, star systems.** The appearing black hole for lingering is removed: the player found it fun but not needed (it came from their "everything gets sucked in, hurry up" remark; the black-hole form was our choice). Everything now orbits something visible or rides one slow galaxy rotation: stars come as red dwarfs, suns, blue giants and rare pulsars; the planet above a star often circles it on a Kepler ellipse (slow far out, fast close in); only lone stars get caught by black holes, approach fast then slower, never fall in; small wobbles around nothing are gone. Balanced with three simulator agents: Fever needs 8 quick hops, gaps start smaller and widen more, fewer slower asteroids, catch zone 16, black holes placed further from planets and a bit rarer. Bots now reach about 45 / 65 / 75 planets per run, with holes 16-24% of deaths.
+
 ## Ideas backlog, filtered by the principles
 
 These are good candidates:

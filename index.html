@@ -221,6 +221,12 @@ const STYLEC={ice:['#c7ecff','#8fd0f0'],lava:['#4a2a3a','#ff7b2e'],earth:['#4f9d
 const STYLES=['crater','stripe','crater','stripe','ice','lava','earth','spot','donut','earth'];
 const MOODS=['happy','happy','sleepy','grumpy','shy','cyclops','silly','wow'];
 const SUNC=['#ffd23f','#ff9f1c'];
+const STARS={ // r: radius range, w: weight; colours: core, middle, edge, glow
+  dwarf:{r:[30,34],w:3,core:'#ffe3c4',mid:'#ff8f5a',edge:'#d8452a',glow:'255,122,77',c:['#ff8f5a','#d8452a']},
+  sun:{r:[46,52],w:4,core:'#fff7c2',mid:'#ffd23f',edge:'#ff9418',glow:'255,190,70',c:SUNC},
+  giant:{r:[60,66],w:2,core:'#ffffff',mid:'#cfe9ff',edge:'#5aa9ff',glow:'150,205,255',c:['#cfe9ff','#5aa9ff']},
+  pulsar:{r:[13,15],w:1,core:'#ffffff',mid:'#dff8ff',edge:'#7fdcff',glow:'170,235,255',c:['#dff8ff','#7fdcff']}};
+const pickStar=()=>{let t=0;for(const k in STARS)t+=STARS[k].w;let r=Math.random()*t;for(const k in STARS){r-=STARS[k].w;if(r<=0)return k}return 'sun'};
 const ZONES=[
   {n:'Candy Nebula',bg:'#1b1030',a:'#3a1a5a',b:'#0f4a5a'},
   {n:'Teal Drift',bg:'#08222a',a:'#0f5a5a',b:'#3a1a5a'},
@@ -419,51 +425,53 @@ function orbLocal(p,x,y){ // -> [theta, scale] where scale 1 = on the orbit
 
 function makePlanet(idx,prev){
   const lvl=Math.min(idx/40,1),pd=Math.min(1,Math.max(0,(idx-40)/60)); // past planet 40 the run keeps getting harder: wider gaps, smaller planets
-  const sun=idx>3&&Math.random()<.08&&!(prev&&prev.kind==='sun');
+  const sun=idx>3&&Math.random()<.1+lvl*.08&&!(prev&&(prev.kind==='sun'||prev.ho)),star=sun?pickStar():null,SK=star?STARS[star]:null;
   const sz=Math.random();
   const tiny=!sun&&idx>2&&sz<.1,giant=!sun&&!tiny&&idx>2&&sz>.93;
-  const r=sun?rnd(44,50)*U:tiny?rnd(16,20)*U:giant?rnd(46,54)*U:(rnd(29,38)-9*lvl-4*pd)*U;
+  const r=sun?rnd(SK.r[0],SK.r[1])*U:tiny?rnd(16,20)*U:giant?rnd(40,48)*U:(rnd(26,34)-8*lvl-4*pd)*U;
   const rider=!sun&&!tiny&&idx>3&&Math.random()<.16;
-  let orb=r+(sun?32:rnd(28,34))*U,ell=null;
+  let orb=r+(sun?(star==='pulsar'?30:32):rnd(28,34))*U,ell=null;
   if(rider){const k=rnd(.5,.62),tl=Math.random()<.3?rnd(1.25,1.45)*(Math.random()<.5?-1:1):rnd(-.9,.9);orb=Math.max(r+40*U,(r+14*U)/k);ell={k,t:tl}}
-  let mv=null;
-  if(!sun&&!rider&&idx>2&&Math.random()<Math.min(.7,.25+idx*.02)){const o=idx>10?['slide','bob','bob','circle']:['slide','bob','bob'];mv=pick(o)}
-  const vert=m=>m==='bob'||m==='circle';
+  const mv=null;
   const big=sun||rider||giant,pbig=prev&&(prev.kind==='sun'||prev.ell||prev.giant);
-  const gap=(165+Math.random()*70+lvl*40+(vert(mv)?45:0)+(prev&&vert(prev.mv)?45:0)+(prev&&prev.moon?30:0)+(big?30:0)+(pbig?20:0)+pd*35)*U;
+  let gap=(120+Math.random()*70+lvl*100+(prev&&prev.moon?30:0)+(big?30:0)+(pbig?20:0)+pd*60)*U;
+  const host=prev&&prev.kind==='sun'&&!prev.sat&&!sun&&!rider&&idx>4&&Math.random()<.6?prev:null; // a planet that circles the star just below it
+  if(host)gap=Math.max(gap,host.orb+orb+26*U);
   const by=prev?prev.by-gap:0;
   const m=orb+10;
   let x=m+Math.random()*Math.max(0,W-2*m);if(W-2*m<0)x=W/2;
   if(prev&&Math.abs(x-prev.bx)<40*U)x=Math.min(W-m,Math.max(m,x+(x<W/2?90:-90)*U));
-  let amp=0;const sf=Math.min(1.35,Math.max(.7,Math.sqrt(32*U/r)));
-  if(mv==='slide'){const want=(30+Math.min(idx,40)*1.6)*U*sf;amp=Math.min(want,x-m,W-m-x);if(amp<14*U){x=W/2;amp=Math.min(want,W/2-m)}if(amp<14*U)mv=null}
-  else if(mv==='bob')amp=rnd(24,38)*U*sf;
-  else if(mv==='circle'){amp=Math.min(20*U,x-m,W-m-x);if(amp<8*U)mv=null}
-  if(!mv&&(giant||sun)&&idx>2){mv='circle';amp=Math.min(12*U,x-m,W-m-x);if(amp<5*U)mv=null}
-  const loop=!mv&&!rider&&idx>0?rnd(4,7)*U*sf:0;
+  const amp=0,loop=0,sf=1;
   const moon=!sun&&!rider&&!tiny&&idx>18&&Math.random()<.22?{a:Math.random()*6.28,dist:orb+28*U,r:7*U,spd:(Math.random()<.5?-1:1)*rnd(.8,1.3)}:null;
   const style=sun?'sun':pick(STYLES);
-  const c=sun?SUNC:STYLEC[style]||COLORS[idx%COLORS.length];
+  const c=sun?SK.c:STYLEC[style]||COLORS[idx%COLORS.length];
   const d=[];for(let k=0;k<12;k++)d.push(Math.random());
   const hub=style==='earth'&&!moon&&Math.random()<.5?{a:Math.random()*6.3,spd:(Math.random()<.5?-1:1)*.7}:null;
-  return {idx,x,bx:x,y:by,by,r,orb,ell,c,kind:sun?'sun':style,tiny,giant,mood:idx===0?'happy':pick(MOODS),hat:null,d,hub,
+  return {idx,x,bx:x,y:by,by,r,orb,ell,c,kind:sun?'sun':style,star,tiny,giant,mood:idx===0?'happy':pick(MOODS),hat:null,d,hub,
     loop,mv,amp,spd:(rnd(.7,1.2)+lvl*.4)*sf*(giant||sun?.35:1),ph:Math.random()*6,moon,blink:Math.random()*4,happy:0,rot:Math.random()*6,sq:0,seen:false,
-    wx:sun||rider||style==='lava'?null:Math.random()<.2?'storm':null,zap:rnd(1,4),zf:0,za:0};
+    wx:sun||rider||style==='lava'?null:Math.random()<.2?'storm':null,zap:rnd(1,4),zf:0,za:0,host};
 }
+function hostUp(p){const h=p.host;if(!h)return;h.sat=p;const k=STARS[h.star].r[0]/46; // bigger stars swing their planets round faster
+  bindTo(p,h,(Math.random()<.5?-1:1)*.035*Math.sqrt(k)*(h.star==='pulsar'?2.2:1));
+  const o=p.ho,da=o.d,dp=Math.min(da*.8,h.orb+p.orb+14*U),a=(da+dp)/2,c=(da-dp)/2; // a Kepler ellipse: the star sits at one focus, the planet starts at its far end
+  Object.assign(o,{kep:1,a,c,b:Math.sqrt(da*dp),e:c/a,phi:o.ang,E:0});let mx=0;for(let k2=0;k2<48;k2++){const [dx]=kepXY(o,k2*6.283/48);mx=Math.max(mx,Math.abs(dx))}o.mx=mx}
+function kepXY(o,E){const X=o.c+o.a*Math.cos(E),Y=o.b*Math.sin(E),cs=Math.cos(o.phi),sn=Math.sin(o.phi);return [X*cs-Y*sn,X*sn+Y*cs]}
+function bindTo(q,c,w){ // q starts circling c along an orbit seen at a slant (an ellipse that fits the column)
+  const dx=q.bx-c.bx,dy=q.by-c.by;q.ho={h:c,ang:Math.atan2(dy,dx),d:Math.hypot(dx,dy),w}}
 function clearAt(x,y,d=48){return !gems.some(o=>Math.hypot(o.x-x,o.y-y)<d*U)&&!pows.some(o=>Math.hypot(o.x-x,o.y-y)<d*U)}
 function spot(x,y){for(let k=0;k<8;k++){if(clearAt(x,y))return x;x=Math.min(W-30,Math.max(30,x+(k%2?1:-1)*(k+1)*28*U))}return null}
 function orbitNear(s){let best=null,bd=1e9;for(const q of planets){if(q.iss)continue;const d=Math.hypot(s.x-q.bx,s.y-q.by);if(d<bd){bd=d;best=q}}
   if(!best||bd>300*U)return;s.oc=best;s.od=Math.max(bd,best.orb+16*U);s.oa=Math.atan2(s.y-best.by,s.x-best.bx);s.ow=galSide*Math.min(.3,.35*(60*U/s.od)**1.5)*(s.astro?.7:1);s.vx=s.vy=0}
 function addDust(x,y,drift){x=spot(x,y);if(x==null)return;gems.push({x,y,t:Math.random()*6,astro:false,line:!drift,vx:drift?rnd(-14,14)*U:0,vy:drift?rnd(-6,6)*U:0,rot:Math.random()*6,spin:rnd(-1.2,1.2)})}
-function mouthX(a,b,y){for(let k=0;k<12;k++){const x=rnd(50,W-50)*1;if(Math.hypot(x-a.bx,y-a.by)>a.orb+(a.mv?70:40)*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+(b.mv?70:40)*U)return x}return W/2}
-function mouthAt(a,b,y,ok){for(let k=0;k<30;k++){const x=rnd(50,W-50);if(Math.hypot(x-a.bx,y-a.by)>a.orb+(a.mv?70:40)*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+(b.mv?70:40)*U&&ok(x))return x}return null}
-function capture2hole(h,list){ // planets near a black hole fall into orbit around it, all turning the same way
+function mouthX(a,b,y){for(let k=0;k<12;k++){const x=rnd(50,W-50)*1;if(Math.hypot(x-a.bx,y-a.by)>a.orb+(a.ho?90:40)*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+(b.ho?90:40)*U)return x}return W/2}
+function mouthAt(a,b,y,ok){for(let k=0;k<30;k++){const x=rnd(50,W-50);if(Math.hypot(x-a.bx,y-a.by)>a.orb+(a.ho?90:40)*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+(b.ho?90:40)*U&&ok(x))return x}return null}
+function capture2hole(h,list){ // a lone star near a black hole circles it
   h.spin=h.spin||(Math.random()<.5?-1:1);
-  for(const q of list){if(q.iss||q.noHole||q.ho||q.ell)continue;const dx=q.bx-h.x,dy=q.by-h.y,d=Math.hypot(dx,dy);if(d>340*U)continue;
-    q.mv=null;q.ho={h,ang:Math.atan2(dy,dx),d,w:h.spin*.032,min:Math.min(d,h.r+q.orb+75*U)}}}
+  for(const q of list){if(q.kind!=='sun'||q.sat||q.noHole||q.ho)continue;const dx=q.bx-h.x,dy=q.by-h.y,d=Math.hypot(dx,dy);if(d>360*U)continue;
+    bindTo(q,{bx:h.x,by:h.y},h.spin*.03);q.ho.h=h;q.ho.min=h.r+q.orb+60*U;q.ho.d=Math.max(q.ho.d,q.ho.min+50*U)}}
 function makeExtras(a,b){
   const i=b.idx,lvl=Math.min(i/40,1),my=(a.by+b.by)/2;
-  if(i>=nextISS&&!pendingWorm){ // the space station floats in a gap of its own: small, so landing on it takes aim
+  if(i>=nextISS&&!pendingWorm&&!a.host&&!b.host&&!a.ho&&!b.ho){ // the space station floats in a gap of its own: small, so landing on it takes aim
     const so=34*U,m=q=>q.orb+so+(q.mv==='slide'?q.amp+22*U:q.mv?62*U:24*U);
     for(let k=0;k<16;k++){const sx=rnd(so+24*U,W-so-24*U);if(Math.hypot(sx-a.bx,my-a.by)>m(a)&&Math.hypot(sx-b.bx,my-b.by)>m(b)){nextISS=i+(rnd(14,20)|0);
       const q=Object.assign(makePlanet(a.idx,null),{idx:a.idx,iss:true,kind:'iss',x:sx,bx:sx,y:my,by:my,r:10*U,orb:so,ell:null,moon:null,mv:null,wx:null,tiny:false,giant:false,c:['#7dffb0','#3a8f5a'],mood:'happy'});
@@ -474,7 +482,7 @@ function makeExtras(a,b){
   if(pendingWorm){ // the exit of a wormhole opened one gap lower
     const w=pendingWorm,side=Math.sign(w.x-a.bx)||1,clear=x=>Math.sign(x-a.bx)===side&&Math.abs(x-a.bx)>a.orb+44*U&&segDist(a.bx,a.by,w.x,w.y,x,my)>a.orb+44*U,ex=mouthAt(a,b,my,clear);
     const o={x:ex??w.x,y:my,type:'worm',out:true,t:0,got:false,link:w};pows.push(o);w.link=o;pendingWorm=null;
-  }else if(i>6&&Math.random()<.06&&b.mv!=='slide'&&b.mv!=='circle'&&!b.giant&&mouthAt(a,b,my,x=>Math.abs(x-b.bx)>b.orb+56*U)!=null){ // opens on the side of the next planet with room, so its exit can sit on the same side
+  }else if(i>6&&Math.random()<.06&&!b.host&&b.kind!=='sun'&&!b.giant&&mouthAt(a,b,my,x=>Math.abs(x-b.bx)>b.orb+56*U)!=null){ // opens on the side of the next planet with room, so its exit can sit on the same side
     const o={x:mouthAt(a,b,my,x=>Math.abs(x-b.bx)>b.orb+56*U)??W/2,y:my,type:'worm',out:false,t:0,got:false};pows.push(o);pendingWorm=o;b.noHole=1; // the planet between the mouths stays put
   }else if(i>3&&Math.random()<.11){
     const type=pick(['shield','shield','magnet','magnet','heart','heart']);
@@ -483,26 +491,27 @@ function makeExtras(a,b){
     pows.push({x:mouthX(a,b,my),y:my,type:'warp',t:0,got:false,from:a.idx});
   }
   const pd=Math.min(1,Math.max(0,(i-40)/60));
-  if(i>6&&Math.random()<Math.min(.22,.07+i*.005)+pd*.07){
+  if(i>6&&Math.random()<Math.min(.16,.07+i*.005)+pd*.05){
     const r=rnd(10,15)*U,y=my+rnd(-15,15)*U;
     if(Math.abs(y-a.by)>a.orb+r+30*U&&Math.abs(y-b.by)>b.orb+r+30*U){
       const pts=[];for(let k=0;k<9;k++)pts.push(rnd(.72,1.1));
       const room=Math.min(Math.abs(y-a.by)-a.orb,Math.abs(y-b.by)-b.orb)-r-12*U,mode=pick(['line','line','wave','drift']); // never swings into an orbit
-      rocks.push({x:Math.random()*W,y,by:y,r,vx:(Math.random()<.5?-1:1)*(rnd(35,75)+lvl*40)*U,rot:Math.random()*6,spin:rnd(-2,2),pts,mode,amp:mode==='line'?0:Math.max(0,Math.min(30*U,room)),ph:Math.random()*6});
+      rocks.push({x:Math.random()*W,y,by:y,r,vx:(Math.random()<.5?-1:1)*(rnd(35,75)+lvl*20)*U,rot:Math.random()*6,spin:rnd(-2,2),pts,mode,amp:mode==='line'?0:Math.max(0,Math.min(30*U,room)),ph:Math.random()*6});
     }
   }
-  if(i>11&&Math.random()<Math.min(.28,.12+i*.004)+pd*.07){
+  const lone=q=>q.kind==='sun'&&!q.host&&!(planets.find(z=>z.host===q));
+  if(i>11&&Math.random()<Math.min(.24,.10+i*.004)+pd*.06+(lone(a)||lone(b)?.25:0)&&!a.host&&!b.host){
     const mx=(a.bx+b.bx)/2,dx=b.bx-a.bx,dy=b.by-a.by,L=Math.hypot(dx,dy)||1;
-    const off=rnd(95,135)*U*(Math.random()<.5?-1:1);
+    const off=rnd(125,170)*U*(Math.random()<.5?-1:1);
     const x=mx-dy/L*off,y=my+dx/L*off,r=rnd(13,17)*U;
-    if(x>r+20&&x<W-r-20&&Math.hypot(x-a.bx,y-a.by)>a.orb+70*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+70*U)
+    if(x>r+20&&x<W-r-20&&Math.hypot(x-a.bx,y-a.by)>a.orb+110*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+110*U)
 {holes.push({x,y,r,m:5.8e6*U**3,t:Math.random()*6});capture2hole(holes[holes.length-1],[a,b])}
   }
 }
 /* a row of stardust along a real launch line: tangent to this orbit, pointing at the next planet's centre */
 function fuelPath(p){
-  if(Math.random()>.3||p.mv||p.ell)return;
-  const n=planets.find(q=>q.idx===p.idx+1);if(!n||n.mv)return;
+  if(Math.random()>.3||p.ho||p.ell)return;
+  const n=planets.find(q=>q.idx===p.idx+1);if(!n||n.ho)return;
   const dx=n.x-p.x,dy=n.y-p.y,d=Math.hypot(dx,dy);if(d<=p.orb+n.orb)return;
   const th=Math.atan2(dy,dx),al=Math.acos(p.orb/d);
   for(const s of[1,-1]){
@@ -521,7 +530,7 @@ function reset(){
   score=0;topIdx=0;shake=0;combo=0;shield=upg('shield')>0;magnet=0;slow=0;fever=0;lives=LIVES+upg('life');flash=0;banner=null;toast=null;zone=0;runFuel=0;
   st={hops:0,combo:0,perfect:0,astro:0,iss:0,sun:0,dust:0,score:0,bank:0,close:0,fever:0,power:0,ring:0,tiny:0,worm:0};
   const p0=makePlanet(0,null);Object.assign(p0,{x:W/2,bx:W/2,y:H*.68,by:H*.68,mv:null,ell:null,moon:null,tiny:false,giant:false,hat:null,kind:'crater',c:COLORS[0],r:30*U,orb:60*U});planets.push(p0);
-  for(let i=1;i<8;i++){const p=makePlanet(i,planets[i-1]);planets.push(p);makeExtras(planets[i-1],p)}
+  for(let i=1;i<8;i++){const p=makePlanet(i,planets[i-1]);planets.push(p);hostUp(p);makeExtras(planets[i-1],p)}
   pl={st:'orbit',p:p0,a:-Math.PI/2,dir:1,s:1,x:0,y:0,vx:0,vy:0,t:0,dwell:9,turn:99,quick:false,close:1e9,bounces:0,bonk:0,wcd:0,rt:0,ang:0,boost:0};
   camY=camT=0;scoreEl.textContent='0';
   fuelPath(p0);
@@ -546,14 +555,14 @@ function checkMissions(){
   for(const m of prog.list){if(!m.done&&st[m.t]>=m.n){m.done=true;saveProg();hang.fuel+=50;runFuel+=50;saveHang();toast={txt:'Mission ✓  +50',ic:1,l:3};chord([659,784,988,1319],.22,'triangle',.07)}}
 }
 function moonPos(p){return [p.x+Math.cos(p.moon.a)*p.moon.dist,p.y+Math.sin(p.moon.a)*p.moon.dist]}
-const FV=7; // quick hops in a row to light Fever
+const FV=8; // quick hops in a row to light Fever
 function startFever(){whee();fever=7;st.fever++;checkMissions();banner={t:'',s:'Fever ×2',l:2};flash=.8;chord([523,659,784,1047,1319],.3,'square',.05)}
 function capture(p,warped){
   const sp=Math.hypot(pl.vx,pl.vy)||1,rx=pl.x-p.x,ry=pl.y-p.y;
   const perp=Math.abs(rx*pl.vy/sp-ry*pl.vx/sp);
   [pl.a,pl.s]=orbLocal(p,pl.x,pl.y);pl.dir=(rx*pl.vy-ry*pl.vx)>0?1:-1;
   if(pl.sl)slingshot();
-  pl.st='orbit';pl.p=p;pl.dwell=0;pl.turn=0;pl.camp=0;p.happy=1.2;p.sq=1;
+  pl.st='orbit';pl.p=p;pl.dwell=0;pl.turn=0;p.happy=1.2;p.sq=1;
   if(p.iss){dock(p);return}
   if(p.idx>topIdx){
     const skip=p.idx-topIdx;topIdx=p.idx;st.hops++;
@@ -579,7 +588,7 @@ function capture(p,warped){
     checkMissions();fuelPath(p);
   }else{blip(330,.1,'sine',.08);combo=0}
 }
-function ensurePlanet(idx){while(!planets.find(p=>p.idx===idx)){const prev=planets[planets.length-1],p=makePlanet(prev.idx+1,prev);planets.push(p);makeExtras(prev,p)}return planets.find(p=>p.idx===idx)}
+function ensurePlanet(idx){while(!planets.find(p=>p.idx===idx)){const prev=planets[planets.length-1],p=makePlanet(prev.idx+1,prev);planets.push(p);hostUp(p);makeExtras(prev,p)}return planets.find(p=>p.idx===idx)}
 function warp(o){
   const T=ensurePlanet(o.from+3);
   ring(pl.x,pl.y,POW.warp.c);for(let i=0;i<20;i++)burst(pl.x,pl.y,POW.warp.c,1);
@@ -634,15 +643,19 @@ function gameOver(){
   renderMissions($('mStart'));updateFuel();placePromo('overPromo');renderPromo();$('pause').hidden=true;state='over';overAt=performance.now();$('over').hidden=false;
 }
 
+const galV=x=>galSide*((x/W)-.5)*2*4.5*U; // the galaxy turns differentially: one side of the column drifts up, the other down, a few px a second
 function movePlanets(dt,g){
+  for(const h of holes)h.y+=galV(h.x)*g;
   for(const p of planets){
     const s=gt*p.spd+p.ph;
     let x=p.bx,y=p.by;
-    if(p.ho){const o=p.ho,h=o.h,on=h.y-camY>-H*.3&&h.y-camY<H*1.2; // caught by a black hole: it circles it, and slowly spirals in
-      if(on){o.ang+=o.w*g*(o.fast?3:1);o.t=(o.t||0)+g}if(on)o.d=Math.max(o.min,o.d-(o.fast?Math.min(20,5+topIdx*.2):1.6)*U*g);
-      const m=p.r+8*U;p.bx=Math.min(W-m,Math.max(m,h.x+Math.cos(o.ang)*o.d));p.by=h.y+Math.sin(o.ang)*o.d;x=p.bx;y=p.by}
-    else if(!p.mv&&p.loop){x+=Math.cos(s*.6)*p.loop;y+=Math.sin(s*.6)*p.loop*galSide}
-    else if(p.mv==='slide'){x+=Math.sin(s)*p.amp;y+=Math.cos(s)*Math.min(9*U,p.amp*.25)}else if(p.mv==='bob'){y+=Math.sin(s)*p.amp;x+=Math.cos(s)*7*U}else if(p.mv==='circle'){x+=Math.cos(s)*p.amp;y+=Math.sin(s)*p.amp}
+    if(p.ho){const o=p.ho,h=o.h,on=h.y-camY>-H*.4&&h.y-camY<H*1.3; // circling its star, or a star circling its black hole
+      if(o.kep){if(on)o.E+=o.w*g/(1+o.e*Math.cos(o.E)); // slow far out, quick close in (Kepler's second law)
+        const [dx,dy]=kepXY(o,o.E),m=p.orb+6*U,room=Math.max(24*U,Math.min(h.x-m,W-m-h.x)),f=Math.min(1,room/(o.mx||1));p.bx=h.x+dx*f;p.by=h.y+dy;x=p.bx;y=p.by}
+      else{if(on){o.ang+=o.w*g;if(o.min!=null)o.d+=(o.min-o.d)*Math.min(1,g*.1)}
+      const hx=h.x,hy=h.y,m=p.orb+6*U,room=Math.max(24*U,Math.min(hx-m,W-m-hx)),ex=Math.min(o.d,room);
+      p.bx=hx+Math.cos(o.ang)*ex;p.by=hy+Math.sin(o.ang)*o.d;x=p.bx;y=p.by}}
+    else{const v=galV(p.bx);p.by+=v*g;y=p.by} // everything else rides the galaxy's slow turn
     p.x=x;p.y=y;
     if(p.moon)p.moon.a+=p.moon.spd*g;
     if(p.wx==='storm'){p.zap-=dt;p.zf=Math.max(0,p.zf-dt);if(p.zap<0){p.zap=rnd(2,5);p.zf=.18;p.za=Math.random()*6.283}}
@@ -669,6 +682,7 @@ function update(dt){
   movePlanets(dt,g);
   if(warpFx){warpFx.l-=dt;if(warpFx.l<=0)warpFx=null}for(const u of ufos){u.x+=u.vx*dt;u.y-=140*U*dt;u.l-=dt}ufos=ufos.filter(u=>u.l>0);
   for(const h of holes)h.t+=dt;for(const o of stations){o.t+=dt;o.cd-=dt}crewFx=Math.max(0,crewFx-dt*1.5);if(beamFx){beamFx.l-=dt;if(beamFx.l<=0)beamFx=null}
+  for(const o of pows)if(o.type!=='worm'&&o.type!=='warp')o.y+=galV(o.x)*g;for(const r of rocks)if(r.by!=null)r.by+=galV(W/2)*g;
   for(const r of rocks){r.px=r.x;r.py=r.y;r.x+=r.vx*g;r.rot+=r.spin*g;if(r.x<-40)r.x=r.px=W+40;if(r.x>W+40)r.x=r.px=-40;
     if(r.amp&&r.by!=null)r.y=r.by+r.amp*(r.mode==='wave'?Math.sin(r.x/(70*U)+r.ph):Math.sin(gt*.7+r.ph))}
   for(const s of gems){if(s.raid==null||s.ufo||s.got||state!=='play')continue;const sy=s.y-camY;if(sy<0||sy>H)continue;s.raid+=dt;
@@ -691,21 +705,13 @@ function update(dt){
     {const da=spin()*g*(pl.p.ell?.85:1);pl.a+=pl.dir*da;pl.turn+=da}pl.dwell+=g;pl.s+=(1-pl.s)*Math.min(1,dt*9);orbitPos();
     const [tx,ty]=orbTan(pl.p,pl.a,pl.dir);turnTo(Math.atan2(ty,tx),dt*14);
     camT=pl.p.by-H*.66;if(pl.p.iss&&crew>0)dock(pl.p);
-    pl.camp=(pl.camp||0)+g;const P=pl.p;
-    if(pl.camp>Math.max(1.5,5-topIdx/20)&&!P.iss&&P.idx>0&&state==='play'&&!P.camped){ // patience shrinks the deeper you goP.camped=1; // a black hole opens beside the planet you're camping on
-      const r=16*U,sides=P.bx<W/2?[1,-1]:[-1,1];let h=null; // always a brand-new hole; ones already there keep doing what they did
-      for(const sd of sides){const hx=sd>0?W-r-30*U:r+30*U,hy=P.by-rnd(-30,30)*U;if(!holes.some(o=>Math.hypot(o.x-hx,o.y-hy)<150*U)){h={x:hx,y:hy,r,m:5.8e6*U**3,t:0,grow:0};break}}
-      if(h){holes.push(h);
-      P.ho=null;capture2hole(h,planets.filter(q=>q!==P));capture2hole(h,[P]);if(P.ho){P.ho.fast=1;P.ho.min=h.r+P.orb+26*U}P.mood='wow';whoosh();shake=3}}
-    if(P.ho&&P.ho.fast&&P.ho.d<=P.ho.min+1){pl.camp=0;P.ho.fast=0;const h=P.ho.h,dx=h.x-pl.x,dy=h.y-pl.y,d=Math.hypot(dx,dy)||1; // pulled out of orbit and in
-      pl.st='fly';pl.from=P;pl.t=0;pl.vx=dx/d*VMAX*U;pl.vy=dy/d*VMAX*U;pl.boost=0;pl.close=1e9;pl.bounces=0;pl.bonk=0;pl.wcd=0;pl.sl=null;pl.quick=false}
   }else if(pl.st==='respawn'){
-    pl.rt-=dt;if(pl.rt<=0){pl.st='orbit';pl.a=-Math.PI/2;pl.s=1;pl.dwell=9;pl.camp=0;pl.turn=99;orbitPos();trail=[];ring(pl.x,pl.y,'#ffffff');blip(660,.15,'triangle',.08,1.5)}
+    pl.rt-=dt;if(pl.rt<=0){pl.st='orbit';pl.a=-Math.PI/2;pl.s=1;pl.dwell=9;pl.turn=99;orbitPos();trail=[];ring(pl.x,pl.y,'#ffffff');blip(660,.15,'triangle',.08,1.5)}
   }else if(pl.st==='fly'){
     pl.t+=g;pl.bonk-=g;pl.wcd-=g;
     if(pl.boost>0){pl.boost-=g;const v=Math.hypot(pl.vx,pl.vy)||1,nv=Math.min(VMAX*U,v+(VMAX-VMIN)*U/BOOST*g);pl.vx*=nv/v;pl.vy*=nv/v;
       if(Math.random()<.7)burst(pl.x-Math.cos(pl.ang)*16*U,pl.y-Math.sin(pl.ang)*16*U,flameCol(),.35)}
-    const N=4,h=g/N,catchR=((fever>0?22:13)+upg('beam')*5)*U;
+    const N=4,h=g/N,catchR=((fever>0?22:16)+upg('beam')*5)*U;
     for(let s=0;s<N&&pl.st==='fly';s++){
       for(const o of holes){
         const dx=o.x-pl.x,dy=o.y-pl.y,d=Math.hypot(dx,dy);
@@ -766,7 +772,7 @@ function update(dt){
   crewSim();
   camY+=(camT-camY)*Math.min(1,dt*3.2);
   while(planets[planets.length-1].by>camY-H*1.2){
-    const prev=planets[planets.length-1],p=makePlanet(prev.idx+1,prev);planets.push(p);makeExtras(prev,p);
+    const prev=planets[planets.length-1],p=makePlanet(prev.idx+1,prev);planets.push(p);hostUp(p);makeExtras(prev,p);
   }
   const keep=o=>o.y-camY<H+420;stations=stations.filter(keep);
   planets=planets.filter(p=>keep(p)||p===pl.p);gems=gems.filter(s=>!s.got&&keep(s));pows=pows.filter(o=>!o.got&&(keep(o)||(o.type==='worm'&&o.link&&!o.link.got&&o.link.y>camY-H)));holes=holes.filter(keep);rocks=rocks.filter(keep);
@@ -853,11 +859,12 @@ function bigRing(p,x,y,front){ // the rideable ring of a ringed planet
   cx.restore();
 }
 function drawSun(p,oy){
-  const x=p.x,y=p.y-oy,r=p.r*(1+.12*p.sq*Math.sin((1-p.sq)*14)),t=gt;
+  const x=p.x,y=p.y-oy,r=p.r*(1+.12*p.sq*Math.sin((1-p.sq)*14)),t=gt,K=STARS[p.star||'sun'];
   atmo(p,x,y);
-  const g=cx.createRadialGradient(x,y,r*.9,x,y,r*2.4);g.addColorStop(0,'#ffcf4d66');g.addColorStop(.5,'#ff9f1c1c');g.addColorStop(1,'#ff9f1c00');
+  if(p.star==='pulsar'){cx.save();cx.translate(x,y);cx.rotate(t*2.4);for(const sd of[0,Math.PI]){const bg=cx.createLinearGradient(0,0,r*9,0);bg.addColorStop(0,'rgba(200,245,255,.55)');bg.addColorStop(1,'rgba(200,245,255,0)');cx.fillStyle=bg;cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(sd-.12)*r*9,Math.sin(sd-.12)*r*9);cx.lineTo(Math.cos(sd+.12)*r*9,Math.sin(sd+.12)*r*9);cx.closePath();cx.fill()}cx.restore()}
+  const g=cx.createRadialGradient(x,y,r*.9,x,y,r*2.4);g.addColorStop(0,`rgba(${K.glow},.4)`);g.addColorStop(.5,`rgba(${K.glow},.11)`);g.addColorStop(1,`rgba(${K.glow},0)`);
   cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*2.4,0,6.283);cx.fill();
-  cx.fillStyle='#ffc94a3a';cx.beginPath(); // corona with a gently boiling edge
+  cx.fillStyle=`rgba(${K.glow},.23)`;cx.beginPath(); // corona with a gently boiling edge
   for(let i=0;i<=64;i++){const a=i*6.283/64,q=r*(1.14+.05*Math.sin(a*7+t*1.7+p.d[0]*6)+.035*Math.sin(a*13-t*2.3));i?cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q):cx.moveTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}
   cx.fill();
   const fz=t*.2+p.d[5]*9,fc=fz%1; // solar flare: every few seconds a burst of hot sparks bursts off the surface
@@ -865,12 +872,12 @@ function drawSun(p,oy){
     const fl=cx.createRadialGradient(bx,by,0,bx,by,r*(.5+.6*k));fl.addColorStop(0,`rgba(255,250,220,${.8*(1-k)})`);fl.addColorStop(1,'rgba(255,190,80,0)');cx.fillStyle=fl;cx.beginPath();cx.arc(bx,by,r*(.5+.6*k),0,6.283);cx.fill();
     for(let i=0;i<9;i++){const aa=a+(i-4)*.17+(p.d[i%12]-.5)*.1,q=r*(1+(.15+.9*p.d[(i+3)%12])*k);cx.globalAlpha=1-k;cx.fillStyle=i%2?'#ffe08a':'#ff8a3d';cx.beginPath();cx.arc(x+Math.cos(aa)*q,y+Math.sin(aa)*q,(2.6-1.4*k)*U,0,6.283);cx.fill()}
     cx.globalAlpha=1}
-  const b=cx.createRadialGradient(x-r*.25,y-r*.3,r*.05,x,y,r);b.addColorStop(0,'#fff7c2');b.addColorStop(.55,'#ffd23f');b.addColorStop(1,'#ff9418');
+  const b=cx.createRadialGradient(x-r*.25,y-r*.3,r*.05,x,y,r);b.addColorStop(0,K.core);b.addColorStop(.55,K.mid);b.addColorStop(1,K.edge);
   cx.fillStyle=b;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();
   cx.save();cx.beginPath();cx.arc(x,y,r,0,6.283);cx.clip(); // granules, two sunspots, a darker limb
   cx.fillStyle='#fff6c455';for(let i=0;i<10;i++){const a=p.rot*.2+i*2.4,dd=r*(.2+.7*((i*.37+p.d[i%12])%1));cx.beginPath();cx.arc(x+Math.cos(a)*dd,y+Math.sin(a)*dd,r*(.08+.04*Math.sin(t*2+i)),0,6.283);cx.fill()}
   cx.fillStyle='#b8501a77';for(let i=0;i<2;i++){const a=p.rot*.2+p.d[7+i]*6.283,dd=r*.78;cx.beginPath();cx.ellipse(x+Math.cos(a)*dd,y+Math.sin(a)*dd,r*.075,r*.05,a,0,6.283);cx.fill()}
-  const lg=cx.createRadialGradient(x,y,r*.68,x,y,r);lg.addColorStop(0,'rgba(232,86,15,0)');lg.addColorStop(1,'rgba(232,86,15,.4)');cx.fillStyle=lg;cx.fillRect(x-r,y-r,r*2,r*2);
+  const lg=cx.createRadialGradient(x,y,r*.68,x,y,r);lg.addColorStop(0,`rgba(${K.glow},0)`);lg.addColorStop(1,`rgba(${K.glow},.35)`);cx.fillStyle=lg;cx.fillRect(x-r,y-r,r*2,r*2);
   cx.restore();
   cx.fillStyle='#1a1530';
   for(const s of[-1,1]){cx.beginPath();cx.ellipse(x+s*r*.32,y-r*.12,r*.26,r*.18,0,0,6.283);cx.fill()}
@@ -928,11 +935,11 @@ function face(p,x,y,r){
   if(mood==='sleepy'){cx.globalAlpha=.6+.4*Math.sin(gt*2+p.d[0]*6);cx.fillStyle='#fff';cx.font=`700 ${Math.max(11,r*.4)|0}px Fredoka, system-ui, sans-serif`;cx.textAlign='left';
     const k=(gt*.6+p.d[1])%1;cx.fillText('z',x+r*.75+k*r*.3,y-r*.6-k*r*.5);cx.globalAlpha=1}
 }
-function drawTrack(p,oy){
-  if(p.ho){const o=p.ho;cx.save();cx.setLineDash([2*U,7*U]);cx.strokeStyle='#c9a2ff26';cx.lineWidth=1.5*U;cx.beginPath();cx.arc(o.h.x,o.h.y-oy,o.d,o.ang-1.1,o.ang+1.1);cx.stroke();cx.restore();return}
-  if(!p.mv||p.iss)return;cx.save();cx.setLineDash([2*U,7*U]);cx.strokeStyle='#ffffff1c';cx.lineWidth=1.5*U;cx.beginPath();
-  if(p.mv==='slide')cx.ellipse(p.bx,p.by-oy,p.amp,Math.min(9*U,p.amp*.25),0,0,6.283);else if(p.mv==='bob')cx.ellipse(p.bx,p.by-oy,7*U,p.amp,0,0,6.283);else cx.arc(p.bx,p.by-oy,p.amp,0,6.283);
-  cx.stroke();cx.restore()}
+function drawTrack(p,oy){ // the orbit you can see: a planet's ring round its star, a star's path round its black hole
+  if(!p.ho)return;if(p.ho.kep){const o=p.ho,h=p.ho.h,m=p.orb+6*U,room=Math.max(24*U,Math.min(h.x-m,W-m-h.x)),f=Math.min(1,room/(o.mx||1));
+    cx.save();cx.setLineDash([2*U,8*U]);cx.strokeStyle='#ffe7b030';cx.lineWidth=1.5*U;cx.beginPath();for(let k=0;k<=60;k++){const [dx,dy]=kepXY(o,k*6.283/60);k?cx.lineTo(h.x+dx*f,h.y+dy-oy):cx.moveTo(h.x+dx*f,h.y+dy-oy)}cx.stroke();cx.restore();return}
+  const o=p.ho,h=o.h,hx=h.x,hy=h.y-oy,m=p.orb+6*U,room=Math.max(24*U,Math.min(hx-m,W-m-hx)),ex=Math.min(o.d,room);
+  cx.save();cx.setLineDash([2*U,8*U]);cx.strokeStyle=o.min!=null?'#c9a2ff2e':'#ffe7b026';cx.lineWidth=1.5*U;cx.beginPath();cx.ellipse(hx,hy,ex,o.d,0,0,6.283);cx.stroke();cx.restore()}
 function drawPlanet(p,oy){
   if(p.iss){atmo(p,p.x,p.y-oy);return drawISS(p,oy,gt)}
   if(p.kind==='sun')return drawSun(p,oy);
@@ -1171,7 +1178,7 @@ function draw(){
   for(const o of pows)if(o.type==='warp'&&!o.got&&vis(o.y,60)){const T=planets.find(q=>q.idx===o.from+3);if(!T)continue; // its tunnel ends on the planet it drops you on
     const ty=T.y-oy+T.orb*.2,g=cx.createLinearGradient(o.x,o.y-oy,T.x,ty);g.addColorStop(0,'rgba(199,125,255,.9)');g.addColorStop(1,'rgba(199,125,255,.15)');
     cx.strokeStyle=g;cx.lineWidth=3.5*U;cx.lineCap='round';cx.setLineDash([.1,11*U]);cx.lineDashOffset=-t*45*U;cx.beginPath();cx.moveTo(o.x,o.y-oy);cx.lineTo(T.x,ty);cx.stroke();cx.setLineDash([]);cx.lineDashOffset=0}
-  for(const p of planets)if(vis(p.by,p.orb+90))drawTrack(p,oy);
+  for(const p of planets)if(p.ho&&(vis(p.y,p.orb+90)||vis(p.ho.h.y,200)))drawTrack(p,oy);
   for(const p of planets)if(vis(p.y,p.orb+90))drawPlanet(p,oy);
   if(warpFx){const k=warpFx.l/1.8,x=warpFx.ex,y=warpFx.ey-oy; // the deep wormhole's exit mouth, closing behind you, its tunnel trailing back down
     cx.globalAlpha=Math.min(1,k*1.5);cx.strokeStyle='rgba(199,125,255,.8)';cx.lineWidth=3.5*U;cx.lineCap='round';cx.setLineDash([.1,11*U]);cx.lineDashOffset=t*45*U;
