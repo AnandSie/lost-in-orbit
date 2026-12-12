@@ -296,8 +296,8 @@ function makePlanet(idx,prev){
   const lvl=Math.min(idx/40,1);
   const sun=idx>3&&Math.random()<.08&&!(prev&&prev.kind==='sun');
   const sz=Math.random();
-  const tiny=!sun&&idx>2&&sz<.15,giant=!sun&&!tiny&&idx>2&&sz>.93;
-  const r=sun?rnd(44,50)*U:tiny?rnd(16,20)*U:giant?rnd(46,54)*U:(rnd(25,37)-8*lvl)*U;
+  const tiny=!sun&&idx>2&&sz<.1,giant=!sun&&!tiny&&idx>2&&sz>.93;
+  const r=sun?rnd(44,50)*U:tiny?rnd(16,20)*U:giant?rnd(46,54)*U:(rnd(29,38)-9*lvl)*U;
   const rider=!sun&&!tiny&&idx>3&&Math.random()<.16;
   let orb=r+(sun?32:rnd(28,34))*U,ell=null;
   if(rider){const k=rnd(.5,.62),tl=Math.random()<.3?rnd(1.25,1.45)*(Math.random()<.5?-1:1):rnd(-.9,.9);orb=Math.max(r+40*U,(r+14*U)/k);ell={k,t:tl}}
