@@ -136,6 +136,7 @@ If it fails two or more of these, it probably doesn't belong.
 - **Linger and it eats you.** Stay 10 seconds on one planet and a black hole forms beside it. Your planet starts falling in, and if you're still there when it gets close, you're pulled out of orbit and in.
 - **The camping black hole comes sooner the deeper you go.** It forms after 5 seconds on one planet at the start of a run, shrinking to 1.5 seconds by about planet 70. The pull into it starts slower and speeds up with the run too. Simulated players who wait for a perfect aim lose about a third of their run length to it. That's the point (hurry up), but it's the first knob to turn if it feels harsh.
 - **Everything orbits something.** Stardust and astronauts circle the nearest planet. Planets near a black hole circle that hole. Every other planet loops gently in the same direction as the galaxy. The galaxy turns around a giant black hole just past one edge of the screen: its glow spills in, and the whole starfield slowly wheels around it. Launch-line stardust stays put, since its job is to show a line.
+- **Hole orbits easier to see, softer warning.** Planets circle a black hole about twice as fast (simulated deaths barely changed). The harsh buzz when a hole forms is now a soft low two-note swoop.
 
 ## Ideas backlog, filtered by the principles
 
