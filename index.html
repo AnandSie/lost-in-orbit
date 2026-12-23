@@ -477,7 +477,7 @@ function makePlanet(idx,prev){
   const mv=null;
   const big=sun||rider||giant,pbig=prev&&(prev.kind==='sun'||prev.ell||prev.giant);
   let gap=(120+Math.random()*70+lvl*100+(prev&&prev.moon?30:0)+(big?30:0)+(pbig?20:0)+pd*60)*U;
-  const host=prev&&prev.kind==='sun'&&!prev.sat&&!sun&&!rider&&idx>4&&Math.random()<.6?prev:null; // a planet that circles the star just below it
+  const host=prev&&prev.kind==='sun'&&!prev.ho&&!prev.solo&&!sun&&!rider&&idx>4&&Math.random()<.6?prev:null; // a planet that circles the star just below it
   if(host)gap=Math.max(gap,host.orb+orb+26*U);
   const by=prev?prev.by-gap:0;
   const m=orb+10;
@@ -491,15 +491,26 @@ function makePlanet(idx,prev){
   const hub=style==='earth'&&!moon&&Math.random()<.5?{a:Math.random()*6.3,spd:(Math.random()<.5?-1:1)*.7}:null;
   return {idx,x,bx:x,y:by,by,r,orb,ell,c,kind:sun?'sun':style,star,tiny,giant,mood:idx===0?'happy':pick(MOODS),hat:null,d,hub,
     loop,mv,amp,spd:(rnd(.7,1.2)+lvl*.4)*sf*(giant||sun?.35:1),ph:Math.random()*6,moon,blink:Math.random()*4,happy:0,rot:Math.random()*6,sq:0,seen:false,
-    wx:sun||rider||style==='lava'?null:Math.random()<.2?'storm':null,zap:rnd(1,4),zf:0,za:0,host};
+    wx:sun||rider||style==='lava'?null:Math.random()<.2?'storm':null,zap:rnd(1,4),zf:0,za:0,host,ride:prev&&prev.host};
 }
-function hostUp(p){const h=p.host;if(!h)return;h.sat=p;const cx0=W/2+Math.max(-14*U,Math.min(14*U,h.bx-W/2));h.x+=cx0-h.bx;h.bx=cx0;const k=STARS[h.star].r[0]/46; // bigger stars swing their planets round faster
-  bindTo(p,h,(Math.random()<.5?-1:1)*.3*Math.sqrt(k)*(h.star==='pulsar'?2.2:1));
-  const o=p.ho,da=o.d,dp=Math.min(da*.8,h.orb+p.orb+14*U),a=(da+dp)/2,c=(da-dp)/2; // a Kepler ellipse: the star sits at one focus, the planet starts at its far end
-  Object.assign(o,{kep:1,a,c,b:Math.sqrt(da*dp),e:c/a,phi:o.ang,E:0});let mx=0;for(let k2=0;k2<48;k2++){const [dx]=kepXY(o,k2*6.283/48);mx=Math.max(mx,Math.abs(dx))}o.mx=mx}
+/* Orbits. A planet round a star follows a true Kepler ellipse: the star sits in one focus, and the planet is quick close in and slow far out.
+   The system is sized and placed once so the whole ellipse fits the column and stays clear of its neighbours; nothing bends it afterwards. */
+function hostUp(p){
+  const h=p.host;if(!h)return;
+  p.orb=Math.min(p.orb,Math.max(44*U,(W/2-13*U-1.12*h.orb)/2.12));p.r=Math.min(p.r,p.orb-27*U);p.tiny=p.r<20*U;p.giant=false;p.moon=null; // small enough to pass beside its star
+  const near=h.orb+p.orb+6*U,m=p.orb+4*U,phi=-Math.PI/2+rnd(-.6,.6),cs=Math.cos(phi),sn=Math.sin(phi); // phi points from the star to the far end
+  const shape=e=>{const a=near/(1-e),b=a*Math.sqrt(1-e*e);return {e,a,b,c:a*e,X:Math.hypot(a*cs,b*sn),Y:Math.hypot(a*sn,b*cs)}},fits=e=>2*shape(e).X<=W-2*m;
+  if(!fits(0)){p.host=null;return}
+  let e=0;while(e<.4&&fits(e+.01))e+=.01; // as oval as the column allows
+  const o=shape(e*rnd(.6,1)),mid=Math.min(W-m-o.X,Math.max(m+o.X,h.bx+o.c*cs));h.x=h.bx=mid-o.c*cs;
+  let lift=0;for(const q of planets)if(q!==h&&q!==p&&q.idx>=h.idx-1){q.ride=h;lift=Math.max(lift,h.by+o.c*sn+o.Y+p.orb+12*U-q.by+(q.moon?q.moon.dist+q.moon.r:q.orb))} // room for the planet to pass under its star
+  for(const q of holes)lift=Math.max(lift,h.by+o.c*sn+o.Y+p.orb+34*U-q.y+q.r); // and well clear of a black hole below
+  h.y=h.by-=lift;h.sat=p;
+  const k=STARS[h.star].r[0]/46*(h.star==='pulsar'?2.6:1); // heavier stars and tighter orbits go round faster
+  p.ho={h,kep:1,phi,E:0,w:(Math.random()<.5?-1:1)*.3*Math.sqrt(k)*(145*U/o.a)**1.5,...o};
+  const [dx,dy]=kepXY(p.ho,0);p.x=p.bx=h.bx+dx;p.y=p.by=h.by+dy;
+  rocks=rocks.filter(r=>r.y<p.by-p.orb-r.r||r.y>h.by+o.c*sn+o.Y+p.orb+r.r)}
 function kepXY(o,E){const X=o.c+o.a*Math.cos(E),Y=o.b*Math.sin(E),cs=Math.cos(o.phi),sn=Math.sin(o.phi);return [X*cs-Y*sn,X*sn+Y*cs]}
-function bindTo(q,c,w){ // q starts circling c along an orbit seen at a slant (an ellipse that fits the column)
-  const dx=q.bx-c.bx,dy=q.by-c.by;q.ho={h:c,ang:Math.atan2(dy,dx),d:Math.hypot(dx,dy),w}}
 function clearAt(x,y,d=48){return !gems.some(o=>Math.hypot(o.x-x,o.y-y)<d*U)&&!pows.some(o=>Math.hypot(o.x-x,o.y-y)<d*U)}
 function spot(x,y){for(let k=0;k<8;k++){if(clearAt(x,y))return x;x=Math.min(W-30,Math.max(30,x+(k%2?1:-1)*(k+1)*28*U))}return null}
 function orbitNear(s){let best=null,bd=1e9;for(const q of planets){if(q.iss)continue;const d=Math.hypot(s.x-q.bx,s.y-q.by);if(d<bd){bd=d;best=q}}
@@ -507,10 +518,11 @@ function orbitNear(s){let best=null,bd=1e9;for(const q of planets){if(q.iss)cont
 function addDust(x,y,drift){x=spot(x,y);if(x==null)return;gems.push({x,y,t:Math.random()*6,astro:false,line:!drift,vx:drift?rnd(-14,14)*U:0,vy:drift?rnd(-6,6)*U:0,rot:Math.random()*6,spin:rnd(-1.2,1.2)})}
 function mouthX(a,b,y){for(let k=0;k<12;k++){const x=rnd(50,W-50)*1;if(Math.hypot(x-a.bx,y-a.by)>a.orb+(a.ho?90:40)*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+(b.ho?90:40)*U)return x}return W/2}
 function mouthAt(a,b,y,ok){for(let k=0;k<30;k++){const x=rnd(50,W-50);if(Math.hypot(x-a.bx,y-a.by)>a.orb+(a.ho?90:40)*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+(b.ho?90:40)*U&&ok(x))return x}return null}
-function capture2hole(h,list){ // a lone star near a black hole circles it
-  h.spin=h.spin||(Math.random()<.5?-1:1);
-  for(const q of list){if(q.kind!=='sun'||q.sat||q.noHole||q.ho)continue;const dx=q.bx-h.x,dy=q.by-h.y,d=Math.hypot(dx,dy);if(d>360*U)continue;
-    bindTo(q,{bx:h.x,by:h.y},h.spin*.03);q.ho.h=h;q.ho.min=h.r+q.orb+60*U;q.ho.d=Math.max(q.ho.d,q.ho.min+50*U)}}
+function capture2hole(h,list){ // a lone star near a black hole circles it slowly: a circle seen at a slant, through the spot where the star already is
+  for(const q of list){if(q.kind!=='sun'||q.sat||q.noHole||q.ho)continue;const dx=q.bx-h.x,dy=q.by-h.y;if(Math.hypot(dx,dy)>360*U)continue;q.solo=1;
+    const m=q.orb+6*U,room=Math.min(h.x-m,W-m-h.x),ex=Math.min(room,Math.max(Math.abs(dx)/.85,Math.abs(dy)*.5));if(Math.abs(dx)>.86*ex)continue; // no room for a whole orbit: it stays put
+    const ey=Math.abs(dy)/Math.sqrt(1-(dx/ex)**2);if(ey-Math.abs(dy)>30*U)continue;
+    q.ho={h,ex,ey,ang:Math.atan2(dy/ey,dx/ex),w:.03*(dx*dy<0?-1:1)}}}
 function makeExtras(a,b){
   const i=b.idx,lvl=Math.min(i/40,1),my=(a.by+b.by)/2;
   if(i>=nextISS&&!pendingWorm&&!a.host&&!b.host&&!a.ho&&!b.ho){ // the space station floats in a gap of its own: small, so landing on it takes aim
@@ -523,7 +535,7 @@ function makeExtras(a,b){
     if(ax!=null)gems.push({x:ax,y:ay,t:0,astro:true,vx:uf?0:rnd(-12,12)*U,vy:0,rot:Math.random()*6,spin:rnd(-1,1),ufo:uf?{y0:ay,h:0}:null,raid:!uf&&i>8&&Math.random()<.4?0:null})}
   if(pendingWorm){ // the exit of a wormhole opened one gap lower
     const w=pendingWorm,side=Math.sign(w.x-a.bx)||1,clear=x=>Math.sign(x-a.bx)===side&&Math.abs(x-a.bx)>a.orb+44*U&&segDist(a.bx,a.by,w.x,w.y,x,my)>a.orb+44*U,ex=mouthAt(a,b,my,clear);
-    const o={x:ex??w.x,y:my,type:'worm',out:true,t:0,got:false,link:w};pows.push(o);w.link=o;pendingWorm=null;
+    const o={x:ex??w.x,y:my,type:'worm',out:true,t:0,got:false,link:w};pows.push(o);w.link=o;pendingWorm=null;b.solo=1; // a planet sweeping round a star here would cover the exit
   }else if(i>6&&Math.random()<.06&&!b.host&&b.kind!=='sun'&&!b.giant&&mouthAt(a,b,my,x=>Math.abs(x-b.bx)>b.orb+56*U)!=null){ // opens on the side of the next planet with room, so its exit can sit on the same side
     const o={x:mouthAt(a,b,my,x=>Math.abs(x-b.bx)>b.orb+56*U)??W/2,y:my,type:'worm',out:false,t:0,got:false};pows.push(o);pendingWorm=o;b.noHole=1; // the planet between the mouths stays put
   }else if(i>3&&Math.random()<.11){
@@ -533,7 +545,7 @@ function makeExtras(a,b){
     pows.push({x:mouthX(a,b,my),y:my,type:'warp',t:0,got:false,from:a.idx});
   }
   const pd=Math.min(1,Math.max(0,(i-40)/60));
-  if(i>6&&Math.random()<Math.min(.16,.07+i*.005)+pd*.05){
+  if(i>6&&!b.host&&Math.random()<Math.min(.16,.07+i*.005)+pd*.05){
     const r=rnd(10,15)*U,y=my+rnd(-15,15)*U;
     if(Math.abs(y-a.by)>a.orb+r+30*U&&Math.abs(y-b.by)>b.orb+r+30*U){
       const pts=[];for(let k=0;k<9;k++)pts.push(rnd(.72,1.1));
@@ -546,7 +558,7 @@ function makeExtras(a,b){
     const mx=(a.bx+b.bx)/2,dx=b.bx-a.bx,dy=b.by-a.by,L=Math.hypot(dx,dy)||1;
     const off=rnd(125,170)*U*(Math.random()<.5?-1:1);
     const x=mx-dy/L*off,y=my+dx/L*off,r=rnd(13,17)*U;
-    if(x>r+20&&x<W-r-20&&Math.hypot(x-a.bx,y-a.by)>a.orb+110*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+110*U)
+    if(x>r+20&&x<W-r-20&&Math.hypot(x-a.bx,y-a.by)>a.orb+110*U&&Math.hypot(x-b.bx,y-b.by)>b.orb+110*U&&planets.every(q=>!q.ho||!q.ho.kep||Math.hypot(x-q.ho.h.bx,y-q.ho.h.by)>q.ho.a+q.ho.c+q.orb+r+40*U)) // never inside a planet's path
 {holes.push({x,y,r,m:5.8e6*U**3,t:Math.random()*6});capture2hole(holes[holes.length-1],[a,b])}
   }
 }
@@ -691,13 +703,11 @@ function movePlanets(dt,g){
   for(const p of planets){
     const s=gt*p.spd+p.ph;
     let x=p.bx,y=p.by;
-    if(p.ho){const o=p.ho,h=o.h,on=h.y-camY>-H*.4&&h.y-camY<H*1.3; // circling its star, or a star circling its black hole
-      if(o.kep){if(on)o.E+=o.w*g/(1+o.e*Math.cos(o.E)); // slow far out, quick close in (Kepler's second law)
-        const [dx,dy]=kepXY(o,o.E),m=p.orb+6*U,room=Math.max(24*U,Math.min(h.x-m,W-m-h.x)),f=Math.min(1,room/(o.mx||1));let ex=dx*f,ey=dy;const dd=Math.hypot(ex,ey)||1,dm=h.orb+p.orb+4*U;if(dd<dm){ex*=dm/dd;ey*=dm/dd}p.bx=h.x+ex;p.by=h.y+ey;x=p.bx;y=p.by}
-      else{if(on){o.ang+=o.w*g;if(o.min!=null)o.d+=(o.min-o.d)*Math.min(1,g*.1)}
-      const hx=h.x,hy=h.y,m=p.orb+6*U,room=Math.max(24*U,Math.min(hx-m,W-m-hx)),ex=Math.min(o.d,room);
-      p.bx=hx+Math.cos(o.ang)*ex;p.by=hy+Math.sin(o.ang)*o.d;x=p.bx;y=p.by}}
-    else{const v=galV(p.bx);p.by+=v*g;y=p.by} // everything else rides the galaxy's slow turn
+    if(p.ho){const o=p.ho,h=o.h,on=h.y-camY>-H*.4&&h.y-camY<H*1.3;let dx,dy; // circling its star, or a star circling its black hole
+      if(o.kep){if(on)o.E+=o.w*g/(1+o.e*Math.cos(o.E));[dx,dy]=kepXY(o,o.E)} // Kepler's second law: slow far out, quick close in
+      else{if(on)o.ang+=o.w*g;dx=Math.cos(o.ang)*o.ex;dy=Math.sin(o.ang)*o.ey}
+      p.bx=x=h.x+dx;p.by=y=h.y+dy}
+    else{const v=galV((p.ride||p).bx);p.by+=v*g;y=p.by} // everything else rides the galaxy's slow turn
     p.x=x;p.y=y;
     if(p.moon)p.moon.a+=p.moon.spd*g;
     if(p.wx==='storm'){p.zap-=dt;p.zf=Math.max(0,p.zf-dt);if(p.zap<0){p.zap=rnd(2,5);p.zf=.18;p.za=Math.random()*6.283}}
@@ -1050,10 +1060,10 @@ function face(p,x,y,r){
     const k=(gt*.6+p.d[1])%1;cx.fillText('z',x+r*.75+k*r*.3,y-r*.6-k*r*.5);cx.globalAlpha=1}
 }
 function drawTrack(p,oy){ // the orbit you can see: a planet's ring round its star, a star's path round its black hole
-  if(!p.ho)return;if(p.ho.kep){const o=p.ho,h=p.ho.h,m=p.orb+6*U,room=Math.max(24*U,Math.min(h.x-m,W-m-h.x)),f=Math.min(1,room/(o.mx||1));
-    cx.save();cx.setLineDash([2*U,8*U]);cx.strokeStyle='#ffe7b030';cx.lineWidth=1.5*U;cx.beginPath();const dm=h.orb+p.orb+4*U;for(let k=0;k<=60;k++){const [dx,dy]=kepXY(o,k*6.283/60);let ex=dx*f,ey=dy;const dd=Math.hypot(ex,ey)||1;if(dd<dm){ex*=dm/dd;ey*=dm/dd}k?cx.lineTo(h.x+ex,h.y+ey-oy):cx.moveTo(h.x+ex,h.y+ey-oy)}cx.stroke();cx.restore();return}
-  const o=p.ho,h=o.h,hx=h.x,hy=h.y-oy,m=p.orb+6*U,room=Math.max(24*U,Math.min(hx-m,W-m-hx)),ex=Math.min(o.d,room);
-  cx.save();cx.setLineDash([2*U,8*U]);cx.strokeStyle=o.min!=null?'#c9a2ff2e':'#ffe7b026';cx.lineWidth=1.5*U;cx.beginPath();cx.ellipse(hx,hy,ex,o.d,0,0,6.283);cx.stroke();cx.restore()}
+  const o=p.ho;if(!o)return;const h=o.h;
+  cx.save();cx.setLineDash([2*U,8*U]);cx.strokeStyle=o.kep?'#ffe7b030':'#c9a2ff2e';cx.lineWidth=1.5*U;cx.beginPath();
+  if(o.kep)cx.ellipse(h.x+o.c*Math.cos(o.phi),h.y-oy+o.c*Math.sin(o.phi),o.a,o.b,o.phi,0,6.283);else cx.ellipse(h.x,h.y-oy,o.ex,o.ey,0,0,6.283);
+  cx.stroke();cx.restore()}
 function drawPlanet(p,oy){
   if(p.iss){atmo(p,p.x,p.y-oy);return drawISS(p,oy,gt)}
   if(p.kind==='sun')return drawSun(p,oy);
