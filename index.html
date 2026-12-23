@@ -248,8 +248,7 @@ const SUNC=['#ffd23f','#ff9f1c'];
 const STARS={ // r: radius range, w: weight; colours: core, middle, edge, glow
   dwarf:{r:[30,34],w:3,core:'#ffe3c4',mid:'#ff8f5a',edge:'#d8452a',glow:'255,122,77',c:['#ff8f5a','#d8452a']},
   sun:{r:[46,52],w:4,core:'#fff7c2',mid:'#ffd23f',edge:'#ff9418',glow:'255,190,70',c:SUNC},
-  giant:{r:[60,66],w:2,core:'#ffffff',mid:'#cfe9ff',edge:'#5aa9ff',glow:'150,205,255',c:['#cfe9ff','#5aa9ff']},
-  pulsar:{r:[13,15],w:1,core:'#ffffff',mid:'#dff8ff',edge:'#7fdcff',glow:'170,235,255',c:['#dff8ff','#7fdcff']}};
+  giant:{r:[60,66],w:2,core:'#ffffff',mid:'#cfe9ff',edge:'#5aa9ff',glow:'150,205,255',c:['#cfe9ff','#5aa9ff']}};
 const pickStar=()=>{let t=0;for(const k in STARS)t+=STARS[k].w;let r=Math.random()*t;for(const k in STARS){r-=STARS[k].w;if(r<=0)return k}return 'sun'};
 const ZONES=[
   {n:'Candy Nebula',bg:'#1b1030',a:'#3a1a5a',b:'#0f4a5a'},
@@ -472,7 +471,7 @@ function makePlanet(idx,prev){
   const tiny=!sun&&idx>2&&sz<.1,giant=!sun&&!tiny&&idx>2&&sz>.93;
   const r=sun?rnd(SK.r[0],SK.r[1])*U:tiny?rnd(16,20)*U:giant?rnd(40,48)*U:(rnd(26,34)-8*lvl-4*pd)*U;
   const rider=!sun&&!tiny&&idx>3&&Math.random()<.16;
-  let orb=r+(sun?(star==='pulsar'?30:32):rnd(28,34))*U,ell=null;
+  let orb=r+(sun?32:rnd(28,34))*U,ell=null;
   if(rider){const k=rnd(.5,.62),tl=Math.random()<.3?rnd(1.25,1.45)*(Math.random()<.5?-1:1):rnd(-.9,.9);orb=Math.max(r+40*U,(r+14*U)/k);ell={k,t:tl}}
   const mv=null;
   const big=sun||rider||giant,pbig=prev&&(prev.kind==='sun'||prev.ell||prev.giant);
@@ -506,7 +505,7 @@ function hostUp(p){
   let lift=0;for(const q of planets)if(q!==h&&q!==p&&q.idx>=h.idx-1){q.ride=h;lift=Math.max(lift,h.by+o.c*sn+o.Y+p.orb+12*U-q.by+(q.moon?q.moon.dist+q.moon.r:q.orb))} // room for the planet to pass under its star
   for(const q of holes)lift=Math.max(lift,h.by+o.c*sn+o.Y+p.orb+34*U-q.y+q.r); // and well clear of a black hole below
   h.y=h.by-=lift;h.sat=p;
-  const k=STARS[h.star].r[0]/46*(h.star==='pulsar'?2.6:1); // heavier stars and tighter orbits go round faster
+  const k=STARS[h.star].r[0]/46; // heavier stars and tighter orbits go round faster
   p.ho={h,kep:1,phi,E:0,w:(Math.random()<.5?-1:1)*.3*Math.sqrt(k)*(145*U/o.a)**1.5,...o};
   const [dx,dy]=kepXY(p.ho,0);p.x=p.bx=h.bx+dx;p.y=p.by=h.by+dy;
   rocks=rocks.filter(r=>r.y<p.by-p.orb-r.r||r.y>h.by+o.c*sn+o.Y+p.orb+r.r)}
@@ -985,7 +984,6 @@ function bigRing(p,x,y,front){ // the rideable ring of a ringed planet
 function drawSun(p,oy){
   const x=p.x,y=p.y-oy,r=p.r*(1+.12*p.sq*Math.sin((1-p.sq)*14)),t=gt,K=STARS[p.star||'sun'];
   atmo(p,x,y);
-  if(p.star==='pulsar'){cx.save();cx.translate(x,y);cx.rotate(t*2.4);for(const sd of[0,Math.PI]){const bg=cx.createLinearGradient(0,0,r*9,0);bg.addColorStop(0,'rgba(200,245,255,.55)');bg.addColorStop(1,'rgba(200,245,255,0)');cx.fillStyle=bg;cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(sd-.12)*r*9,Math.sin(sd-.12)*r*9);cx.lineTo(Math.cos(sd+.12)*r*9,Math.sin(sd+.12)*r*9);cx.closePath();cx.fill()}cx.restore()}
   const g=cx.createRadialGradient(x,y,r*.9,x,y,r*2.4);g.addColorStop(0,`rgba(${K.glow},.4)`);g.addColorStop(.5,`rgba(${K.glow},.11)`);g.addColorStop(1,`rgba(${K.glow},0)`);
   cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*2.4,0,6.283);cx.fill();
   cx.fillStyle=`rgba(${K.glow},.23)`;cx.beginPath(); // corona with a gently boiling edge

@@ -155,6 +155,7 @@ If it fails two or more of these, it probably doesn't belong.
   - Planets around a star can be a bit smaller, so they fit beside it. One star has one planet, and a star with a planet no longer moves itself.
   - Stars only circle a black hole when a whole orbit fits, which is rare. Otherwise they stay put.
   - A simulated player gets roughly 15 to 20% further.
+- **2026-12-23, pulsars removed.** They are real stars, but the two sweeping beams looked like a lighthouse on a planet, did nothing in the game and were never explained. Stars are now red dwarfs, suns and blue giants.
 
 ## Ideas backlog, filtered by the principles
 
