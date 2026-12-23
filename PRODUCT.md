@@ -149,6 +149,12 @@ If it fails two or more of these, it probably doesn't belong.
 - **2026-12-23, themes, starting with Loki.** A friend asked for a "Loki mode". Themes only change looks and words, never rules or scores, so everyone shares one leaderboard. Free for all, not an unlock.
   - Loki is the Norse myth in our own drawing style, on purpose: no Marvel names, costumes or logos, because the game is public.
   - Rocket: Sleipnir as an eight-legged go-kart, hooves towards the planet. The rocket you own sets its colours. Astronauts are little Lokis, the station is Valhalla, wormholes are Bifrost bridges, the deep wormhole is a green Loki portal, UFOs are Odin's ravens, and the five zones are Midgard, Alfheim, Jotunheim (snow), Muspelheim (embers) and Asgard.
+- **2026-12-23, orbits are true ellipses.** Planets circling a star sometimes hopped. The ellipse was right, but every frame it was squeezed to fit the screen and pushed outward near the star, which put corners in the path. Now the orbit is sized and placed once, so it fits, and nothing bends it afterwards.
+  - The star sits in one focus; planets are quick close in and slow far out, and smaller orbits go round faster.
+  - Orbits stay clear of neighbouring planets, stations, moons and black holes. Before, about half swept through the planet below.
+  - Planets around a star can be a bit smaller, so they fit beside it. One star has one planet, and a star with a planet no longer moves itself.
+  - Stars only circle a black hole when a whole orbit fits, which is rare. Otherwise they stay put.
+  - A simulated player gets roughly 15 to 20% further.
 
 ## Ideas backlog, filtered by the principles
 
