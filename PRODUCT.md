@@ -61,6 +61,7 @@ If it fails two or more of these, it probably doesn't belong.
 | Combo and Fever | Leave within about 1¾ laps to count as a quick hop. Quick hops fill four pips and a star under the score; the star lights Fever (×2). | 2, 5, 6 |
 | Missions and pilot levels | Three goals per level, paid in stardust. | 7 |
 | HUD | Score with a crown for your best, top left. Spare rockets, stardust and astronauts as icon and number, top right. | 5 |
+| Themes | Space or Loki, picked in the hangar or opened with a `?theme=loki` link. A theme changes looks and words, never rules. | 8 |
 | Leaderboard | Everyone's best score, top 50 plus your own place. The podium icon on the home screen opens it; the end screen shows your rank and how many points you need to pass the next pilot. | 7 |
 | Hangar | Rockets and upgrades, shown on the pad: tractor rings, laser, a magnet on the hull, spare rockets parked beside it, shield bubble. The end screen shows the next unlock as a card with a progress bar. | 7, 8 |
 
@@ -145,6 +146,9 @@ If it fails two or more of these, it probably doesn't belong.
 - **2026-12-12, star systems.** The appearing black hole for lingering is removed: the player found it fun but not needed (it came from their "everything gets sucked in, hurry up" remark; the black-hole form was our choice). Everything now orbits something visible or rides one slow galaxy rotation: stars come as red dwarfs, suns, blue giants and rare pulsars; the planet above a star often circles it on a Kepler ellipse (slow far out, fast close in); only lone stars get caught by black holes, approach fast then slower, never fall in; small wobbles around nothing are gone. Balanced with three simulator agents: Fever needs 8 quick hops, gaps start smaller and widen more, fewer slower asteroids, catch zone 16, black holes placed further from planets and a bit rarer. Bots now reach about 45 / 65 / 75 planets per run, with holes 16-24% of deaths.
 - **2026-12-23, leaderboard without accounts.** You pick a name after your first score. Names are unique, and a random key kept in the browser proves a name is yours, so nobody else can post under it. The game stays one static page on GitHub Pages (moving it would lose everyone's saved progress) and talks to a small Supabase database; its setup lives in `supabase/migrations`. "Reset everything" leaves your name and score on the board.
   - Known limits, fine while friends compete: the name belongs to one browser, and because the score is counted on the player's own device, someone technical could post a fake one. Real accounts would solve the first by linking to the same player row.
+- **2026-12-23, themes, starting with Loki.** A friend asked for a "Loki mode". Themes only change looks and words, never rules or scores, so everyone shares one leaderboard. Free for all, not an unlock.
+  - Loki is the Norse myth in our own drawing style, on purpose: no Marvel names, costumes or logos, because the game is public.
+  - Rocket: Sleipnir as an eight-legged go-kart, hooves towards the planet. The rocket you own sets its colours. Astronauts are little Lokis, the station is Valhalla, wormholes are Bifrost bridges, the deep wormhole is a green Loki portal, UFOs are Odin's ravens, and the five zones are Midgard, Alfheim, Jotunheim (snow), Muspelheim (embers) and Asgard.
 
 ## Ideas backlog, filtered by the principles
 
