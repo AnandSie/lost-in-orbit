@@ -294,7 +294,7 @@ const MT={
   tiny:{v:[1,2,3,4],d:n=>`Land on ${n} tiny planet${n>1?'s':''}`},
   worm:{v:[1,1,2,3],d:n=>`Fly through ${n} wormhole${n>1?'s':''}`}};
 
-/* ---------- themes: looks and words only, never the rules, so every theme shares one leaderboard ---------- */
+/* ---------- themes: looks, words and sounds only, never the rules, so every theme shares one leaderboard ---------- */
 const THEMES=[['space','Space'],['loki','Loki']];
 let LK=false; // Loki theme: the Norse myth, drawn our own way
 try{const u=new URL(location.href),q=u.searchParams.get('theme'); // a link with ?theme=loki opens the game in that theme
@@ -365,16 +365,16 @@ function blip(f,d=.08,type='sine',v=.12,slide=0){
   o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(sfx);o.start(t);o.stop(t+d+.02);
 }
-function whoosh(){ // engine burn: a rising filtered rush plus a low rumble
-  if(!ac||!noiseBuf)return;const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+function whoosh(){ // engine burn: a rising filtered rush plus a low rumble (Loki: plus galloping hooves)
+  if(!ac||!noiseBuf)return;if(LK)gallop();const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
   n.buffer=noiseBuf;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(350,t);f.frequency.exponentialRampToValueAtTime(2600,t+.32);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.38);
-  n.connect(f).connect(g).connect(sfx);n.start(t);n.stop(t+.4);
+  n.connect(f).connect(g).connect(sfx);n.start(t);n.stop(t+.4);if(LK)return;
   const o=ac.createOscillator(),og=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(150,t+.3);
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;og.gain.setValueAtTime(.09,t);og.gain.exponentialRampToValueAtTime(.0001,t+.35);
   o.connect(lp).connect(og).connect(sfx);o.start(t);o.stop(t+.38);
 }
-function whee(){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain(); // a happy rising "wheee"
+function whee(){if(!ac)return;if(LK){whinny();return}const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain(); // a happy rising "wheee"
   o.type='sawtooth';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(1150,t+.22);o.frequency.exponentialRampToValueAtTime(880,t+.5);
   l.frequency.value=9;lg.gain.value=25;l.connect(lg).connect(o.frequency);f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(1300,t);f.frequency.linearRampToValueAtTime(2600,t+.3);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(f).connect(g).connect(sfx);o.start(t);l.start(t);o.stop(t+.6);l.stop(t+.6)}
@@ -382,7 +382,24 @@ function chirp(r,k){if(!ac)return;const t=ac.currentTime,f=(760-r/U*7)*k*(.92+Ma
   for(const [d,a,b] of[[0,1,1.5],[.11,1.3,1.1]]){const o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain();o.type='triangle';
     o.frequency.setValueAtTime(f*a,t+d);o.frequency.exponentialRampToValueAtTime(f*b,t+d+.09);fl.type='bandpass';fl.frequency.value=f*2.2;fl.Q.value=2;
     g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.09,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.12);o.connect(fl).connect(g).connect(sfx);o.start(t+d);o.stop(t+d+.14)}}
-function chord(fs,d=.25,type='triangle',v=.07){fs.forEach((f,i)=>setTimeout(()=>blip(f,d,type,v),i*55))}
+function chord(fs,d=.25,type='triangle',v=.07){if(LK){lyre(fs.map(f=>FOLK[f]||f),.055,d*2.2,.055);return}fs.forEach((f,i)=>setTimeout(()=>blip(f,d,type,v),i*55))}
+
+/* ---------- audio: the Loki theme's effects ---------- */
+const FOLK={494:440,659:587,988:880,1319:1175}; // drops the thirds, so the same jingles sound open and old
+function voice(at,d,type,v,fs,cut,q=0,vib=0,dep=0,att=.015){ // one gliding voice; fs: pitches spread evenly over d; q>0 makes it nasal
+  if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(fs[0],t);for(let i=1;i<fs.length;i++)o.frequency.exponentialRampToValueAtTime(fs[i],t+d*i/(fs.length-1));
+  f.type=q?'bandpass':'lowpass';f.frequency.value=cut;if(q)f.Q.value=q;
+  if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=vib;lg.gain.value=dep;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d+.02)}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(f).connect(g).connect(sfx);o.start(t);o.stop(t+d+.02)}
+function lyre(fs,gap=.055,d=.5,v=.085){fs.forEach((f,i)=>{voice(i*gap,d,'triangle',v,[f],6000,0,0,0,.004);voice(i*gap,d*.4,'sawtooth',v*.35,[f*2],4200,0,0,0,.003)})}
+function gallop(){[0,.07,.14,.27,.34,.41].forEach((a,i)=>voice(a,.06,'triangle',.2-i*.02,[i%3===2?520:680,170],1100,1.2,0,0,.003))} // ta-da-dum, ta-da-dum
+function whinny(){voice(0,.8,'sawtooth',.13,[620,1250,1080,900,690,480],1700,1.6,13,75,.05)}
+function horn(ms=[196,294]){ms.forEach((f,i)=>{const end=i===ms.length-1,at=i*.24;voice(at,end?1:.3,'sawtooth',.075,[f*.97,f,f,f,f],950,0,5,2,.06);voice(at,end?1:.3,'triangle',.045,[f*2],2400,0,0,0,.08)})}
+function caw(n=2){for(let i=0;i<n;i++)voice(i*.24,.2,'sawtooth',.11,[640,700,470],1500,2.5,68,110,.02)} // Odin's ravens
+function giggle(at=0){[560,620,560,500,430].forEach((f,i)=>voice(at+i*.085,.075,'sawtooth',.17,[f*1.15,f*.85],1300,2.2,0,0,.01))} // up to something
+function bifrost(up=true){const n=[523,587,659,784,880,1047];lyre(up?n:n.reverse(),.05,.7,.045)} // one string per colour of the rainbow
+function clang(){[523,1240,1870,2790].forEach((f,i)=>voice(0,.7-i*.13,'sine',.06/(1+i*.6),[f],8000,0,0,0,.002))} // a blow on a round shield
 function initAudio(){
   try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
       const comp=ac.createDynamicsCompressor();comp.connect(ac.destination);sfx=ac.createGain();sfx.gain.value=1;sfx.connect(comp);musicInit(comp)}
@@ -401,15 +418,23 @@ const SONGS=[ // each run gets the next tune; the first is the home theme
   mel:[[76,0,77,0,76,0,0,71,0,0,72,0,71,0,0,0],[77,0,76,0,72,0,0,0,77,0,81,0,77,0,0,0],[76,0,0,79,0,76,0,74,0,0,72,0,71,0,0,0],[74,0,72,0,69,0,0,0,70,0,0,0,71,0,0,0]]},
  {n:'Deep',bpm:100,fb:118,arp:'triangle',lead:'triangle',cut:1800,prog:[[45,48,52,57],[41,45,48,53],[43,48,52,55],[43,47,50,55]],
   mel:[[81,0,0,79,76,0,0,0,72,0,74,0,76,0,0,0],[77,0,0,76,72,0,0,0,69,0,72,0,77,0,0,0],[76,0,0,74,72,0,0,0,67,0,72,0,76,0,0,0],[74,0,0,72,71,0,0,0,67,0,71,0,74,0,0,0]]}];
+const HIT=[0,3,6,8,11,14],SAGAS=[ // the Loki tunes: drone, lyre and skin drum. Each bar of mel is six notes, played on the HIT steps
+ {n:'Skald',bpm:100,fb:120,prog:[[50,57,62,65],[48,55,60,64],[45,52,57,60],[50,57,62,65]],
+  mel:[[74,77,76,74,72,74],[72,76,74,72,67,0],[69,72,74,76,74,72],[74,69,72,74,0,0],[77,81,79,77,76,74],[76,79,77,76,72,0],[72,74,76,72,69,67],[69,72,0,74,0,0]]},
+ {n:'Longship',bpm:108,fb:126,prog:[[45,52,57,60],[43,50,55,59],[41,48,53,57],[43,50,55,59]],
+  mel:[[76,76,74,72,74,76],[74,71,72,74,67,0],[72,72,69,72,74,76],[74,79,76,74,71,0],[81,79,76,79,76,74],[74,76,79,74,71,0],[77,76,72,74,72,69],[71,74,0,76,0,0]]},
+ {n:'Trickster',bpm:114,fb:132,prog:[[52,59,64,67],[50,57,62,66],[48,55,60,64],[50,57,62,66]],
+  mel:[[76,0,79,78,76,0],[74,0,78,76,74,0],[72,76,79,76,72,71],[74,71,0,69,71,0],[83,0,79,81,79,76],[81,0,78,79,78,74],[79,76,72,71,72,76],[74,78,0,76,0,0]]}];
+const tunes=()=>LK?SAGAS:SONGS,tune=()=>tunes()[state==='menu'?0:song%tunes().length];
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function musicInit(out){
   mg=ac.createGain();mg.gain.value=musicOn?.2:0;mg.connect(out);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*.4|0,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   nextT=ac.currentTime+.1;setInterval(sched,25);
 }
-function tone(m,t,d,type,v,cut){
+function tone(m,t,d,type,v,cut,att=.012){
   const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=mtof(m);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   let n=o;if(cut){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;o.connect(f);n=f}
   n.connect(g).connect(mg);o.start(t);o.stop(t+d+.05);
 }
@@ -421,11 +446,23 @@ function intensity(){return state!=='play'?0:fever>0?3:combo>=2?2:1}
 function sched(){
   if(!ac||ac.state!=='running'||!musicOn)return;
   if(nextT<ac.currentTime-.2)nextT=ac.currentTime+.05;
-  const S=SONGS[state==='menu'?0:song],spb=60/(fever>0?S.fb:S.bpm)/4;
+  const S=tune(),spb=60/(fever>0?S.fb:S.bpm)/4;
   while(nextT<ac.currentTime+.15){playStep(step,nextT,spb);step++;nextT+=spb}
 }
+function sagaStep(s,t,spb){ // same build-up as playStep: calm at home, melody from a combo of 2, everything in Fever
+  const S=tune(),bar=Math.floor(s/16),i=s%16,ch=S.prog[bar%4],L=intensity(),h=HIT.indexOf(i);
+  if(i===0){tone(ch[0],t,spb*17,'sawtooth',.05,420,.2);tone(ch[1],t,spb*17,'sawtooth',.04,520,.3)}
+  if(i%8===0)tone(ch[0]-12,t,spb*6,'triangle',.17);
+  if(L===0?i%2===0:h>=0||L>=3){const m=ch[[0,2,1,3,2,1,3,2][(L?Math.max(h,0)+(L>=3?i:0):i/2)%8]]+12;tone(m,t,spb*3.5,'triangle',L?.06:.05,0,.004);tone(m+12,t,spb*1.2,'sawtooth',.014,3200,.004)}
+  if(L===0)return;
+  if(i===0||i===6||i===8||(L>=2&&i===14)||(L>=3&&i%4===3)){const v=i%8===0?1:.55;kick(t,(L>=2?.45:.28)*v);hiss(t,.06,.1*v,'bandpass',500)}
+  if(i%4===2)hiss(t,.05,.035,'bandpass',4200);
+  if(L>=2){if(i===4||i===12)hiss(t,.09,.09,'bandpass',1300);
+    const m=h>=0&&S.mel[bar%8][h];if(m){tone(m,t,spb*3,'sawtooth',.045,1500,.03);tone(m-12,t,spb*3,'triangle',.04,0,.03)}}
+}
 function playStep(s,t,spb){
-  const S=SONGS[state==='menu'?0:song],bar=Math.floor(s/16)%4,i=s%16,ch=S.prog[bar],L=intensity();
+  if(LK){sagaStep(s,t,spb);return}
+  const S=tune(),bar=Math.floor(s/16)%4,i=s%16,ch=S.prog[bar],L=intensity();
   if(i===0)ch.forEach(m=>tone(m+12,t,spb*16,'sine',L?.028:.04));
   if(i%4===0)tone(ch[0]-12,t,spb*3.5,'triangle',.17);
   else if(L>=1&&i%4===3)tone(ch[0]-12+(i===15?7:0),t,spb*.9,'triangle',.11);
@@ -622,11 +659,11 @@ function capture(p,warped){
     for(const [t,c] of tags){top-=26*U;pop(p.x,top,t,c,1.02)}
     if(perfect||p.kind==='sun'){flash=.6;shake=5;ring(p.x,p.y,p.kind==='sun'?'#ffd23f':'#ffffff');chord([784,988,1175],.2)}
     if(combo>1)pop(pl.x+(pl.x<W/2?40:-40)*U,pl.y,'x'+mult(),POW.magnet.c,.9);
-    blip(NOTES[Math.min(combo,NOTES.length-1)],.18,'sine',.14,1.3);
+    {const f=NOTES[Math.min(combo,NOTES.length-1)];LK?lyre([f],0,.45,.13):blip(f,.18,'sine',.14,1.3)}
     for(let i=0;i<18;i++)burst(pl.x,pl.y,p.c[0]);
     if(combo>0&&combo%FV===0)startFever();
     const z=Math.floor(topIdx/15);
-    if(z!==zone){zone=z;banner={t:(LK?'World ':'Zone ')+(z+1),s:WORLDS()[z%WORLDS().length].n,l:2.4};chord([523,659,784,1047],.35)}
+    if(z!==zone){zone=z;banner={t:(LK?'World ':'Zone ')+(z+1),s:WORLDS()[z%WORLDS().length].n,l:2.4};LK?horn():chord([523,659,784,1047],.35)}
     checkMissions();fuelPath(p);
   }else{blip(330,.1,'sine',.08);combo=0}
 }
@@ -635,14 +672,14 @@ function warp(o){
   const T=ensurePlanet(o.from+3);
   ring(pl.x,pl.y,POW.warp.c);for(let i=0;i<20;i++)burst(pl.x,pl.y,POW.warp.c,1);
   const sx=pl.x,sy=pl.y;trail=[];crewPath=[];[pl.x,pl.y]=orbXY(T,Math.PI/2);pl.vx=-1;pl.vy=0;pl.quick=true;warpFx={sx,sy,ex:pl.x,ey:pl.y,l:1.8};
-  blip(300,.4,'sine',.12,4);flash=.7;
+  if(LK){bifrost();giggle(.32)}else blip(300,.4,'sine',.12,4);flash=.7;
   capture(T,true);ring(T.x,T.y,POW.warp.c);
 }
 function dock(p){ // landing on the station: everyone you rescued climbs aboard
   if(crew<=0){if(!p.told){p.told=1;score=Math.max(0,score-5);st.score=score;scoreEl.textContent=score;pop(p.x,p.y-p.orb-16*U,'-5 no astronauts','#ff8fa0',.95);blip(200,.25,'square',.07,.6)}return}
   const n=crew,dust=n*5;crew=0;crewPath=[];p.crew=(p.crew||0)+n;p.crewT=gt;st.iss+=n;st.dust+=dust;checkMissions();pop(p.x,p.y-p.orb-16*U,'+'+dust,'#bff4ff',1.15,'dust');
   if(n>=2&&lives<MAXL){lives++;livesFx=.8;pop(p.x,p.y-p.orb-44*U,'+1 rocket','#fff4ea',1)}
-  ring(p.x,p.y,'#7dffb0');for(let i=0;i<22;i++)burst(p.x,p.y,i%2?'#7dffb0':'#ffffff',.9);chord([523,659,784,1047],.25,'triangle',.08);whee()}
+  ring(p.x,p.y,'#7dffb0');for(let i=0;i<22;i++)burst(p.x,p.y,i%2?'#7dffb0':'#ffffff',.9);if(LK)horn([196,294,392]);else{chord([523,659,784,1047],.25,'triangle',.08);whee()}}
 function slingshot(){const o=pl.sl;pl.sl=null;if(!o||o.used)return;o.used=true;addScore(3);pop(pl.x,pl.y-30*U,'Slingshot! +3','#d9c8ff',1.05);ring(pl.x,pl.y,'#b48cff');blip(500,.25,'sine',.1,2.6);setTimeout(()=>blip(900,.15,'triangle',.07,1.4),90)}
 function wormhole(o){
   const e=o.link;if(!e||!pows.includes(e)||gt<(o.cd||0))return;o.cd=e.cd=gt+3; // a pair stays open both ways, resting a moment after each trip
@@ -652,14 +689,14 @@ function wormhole(o){
   if(T){const dx=T.x-e.x,dy=T.y-e.y,d=Math.hypot(dx,dy)||1,v=VMAX*U;pl.vx=dx/d*v;pl.vy=dy/d*v;pl.boost=0;pl.ang=Math.atan2(dy,dx)}
   camT=camY=e.y-H*.5;flash=.9;shake=6;st.worm++;addScore(2);
   const ec=e.out?'#ff9f1c':'#3ad1ff';pop(e.x,e.y-26*U,'+2',ec,1.05);ring(e.x,e.y,ec);for(let i=0;i<16;i++)burst(e.x,e.y,ec,1);
-  blip(900,.35,'sine',.1,.3);setTimeout(()=>blip(300,.3,'sine',.1,3),120);
+  if(LK)bifrost(e.y<o.y);else{blip(900,.35,'sine',.1,.3);setTimeout(()=>blip(300,.3,'sine',.1,3),120)}
 }
 function die(cause){
   if(shield){
     shield=false;flash=.8;shake=8;pl.st='orbit';pl.dwell=9;pl.turn=99;combo=0;
     [pl.a,pl.s]=orbLocal(pl.p,pl.x,pl.y);pl.s=Math.min(pl.s,2);
     pop(pl.p.x,pl.p.y-pl.p.orb-14*U,'Saved!',POW.shield.c);ring(pl.p.x,pl.p.y,POW.shield.c);
-    chord([880,660,880],.15,'square',.05);return;
+    LK?clang():chord([880,660,880],.15,'square',.05);return;
   }
   lastCause=cause;lives--;combo=0;fever=0;shake=14;crewPath=[];crewPos=null;
   for(let i=0;i<30;i++)burst(pl.x,pl.y,i%2?'#ff6b5b':'#ffc94a',1.2);
@@ -728,13 +765,13 @@ function update(dt){
   for(const r of rocks){r.px=r.x;r.py=r.y;r.x+=r.vx*g;r.rot+=r.spin*g;if(r.x<-40)r.x=r.px=W+40;if(r.x>W+40)r.x=r.px=-40;
     if(r.amp&&r.by!=null)r.y=r.by+r.amp*(r.mode==='wave'?Math.sin(r.x/(70*U)+r.ph):Math.sin(gt*.7+r.ph))}
   for(const s of gems){if(s.raid==null||s.ufo||s.got||state!=='play')continue;const sy=s.y-camY;if(sy<0||sy>H)continue;s.raid+=dt;
-    if(s.raid>5&&!raiders.some(r=>r.s===s)){raiders.push({s,x:s.x<W/2?W+40*U:-40*U,y:s.y-80*U});blip(520,.5,'sine',.05,.6)}}
+    if(s.raid>5&&!raiders.some(r=>r.s===s)){raiders.push({s,x:s.x<W/2?W+40*U:-40*U,y:s.y-80*U});LK?caw():blip(520,.5,'sine',.05,.6)}}
   for(const r of raiders){const s=r.s;if(s.got){ufos.push({x:r.x,y:r.y,vx:(r.x<W/2?-1:1)*180*U,l:2});r.done=1;continue}
     const dx=s.x-r.x;r.y+=(s.y-80*U-r.y)*Math.min(1,dt*3);r.x+=Math.sign(dx)*Math.min(Math.abs(dx),75*U*dt);
     if(Math.abs(dx)<3*U){s.oc=null;s.ufo={y0:s.y,h:0};s.vx=s.vy=0;r.done=1}}
   raiders=raiders.filter(r=>!r.done);
   for(const s of gems){if(!s.ufo||s.got)continue;const sy=s.y-camY;if(sy>0&&sy<H&&state==='play'){s.ufo.h+=dt/8;s.y=s.ufo.y0-58*U*Math.min(1,s.ufo.h);
-    if(s.ufo.h>=1){s.got=true;ufos.push({x:s.x,y:s.ufo.y0-80*U,vx:(s.x<W/2?-1:1)*160*U,l:2,cow:1});pop(s.x,s.y-20*U,'Taken!','#9ff0c0',.95);blip(700,.4,'sine',.07,.4)}}}
+    if(s.ufo.h>=1){s.got=true;ufos.push({x:s.x,y:s.ufo.y0-80*U,vx:(s.x<W/2?-1:1)*160*U,l:2,cow:1});pop(s.x,s.y-20*U,'Taken!','#9ff0c0',.95);LK?caw(3):blip(700,.4,'sine',.07,.4)}}}
   for(const s of gems){if(s.got||s.ufo)continue;const sy=s.y-camY;if(sy<-60||sy>H+60)continue;
     for(const o of holes){const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy)||1,RR=170*U;if(d>RR)continue;
       s.oc=null;const v=(s.astro?10:16)*U*(1+2*(1-d/RR));s.x+=(dx/d*v-dy/d*v*.7)*g;s.y+=(dy/d*v+dx/d*v*.7)*g;s.vx*=.97;s.vy*=.97;
@@ -796,7 +833,7 @@ function update(dt){
         s.x+=(ux*vr-uy*vt)*g;s.y+=(uy*vr+ux*vt)*g;if(s.raid!=null)s.raid=Math.min(s.raid,0)}
       if(d<(s.astro?26:21)*U){s.got=true;
         if(s.astro&&s.ufo){addScore(5);pop(s.x,s.y-40*U,'Snatched back! +5','#9ff0c0',1);ufos.push({x:s.x,y:s.ufo.y0-80*U,vx:(s.x<W/2?-1:1)*200*U,l:2})}
-        if(s.astro){st.astro++;crew++;crewFx=1;addScore(5);pop(s.x,s.y-14*U,'+5','#ffffff',1.05);chord([659,880,1047],.18);for(let i=0;i<14;i++)burst(s.x,s.y,'#ffffff',.7)}
+        if(s.astro){st.astro++;crew++;crewFx=1;addScore(5);pop(s.x,s.y-14*U,'+5','#ffffff',1.05);LK?giggle():chord([659,880,1047],.18);for(let i=0;i<14;i++)burst(s.x,s.y,'#ffffff',.7)}
         else{st.dust++;addScore(fever>0?2:1);pop(s.x,s.y-10,'+1','#bff4ff',.8,'dust');blip(1000+Math.random()*300,.08,'square',.04,1.4);for(let i=0;i<8;i++)burst(s.x,s.y,i%2?'#9fe8ff':'#ff9fe0',.6)}}
     }
     for(const o of pows){
@@ -1434,7 +1471,7 @@ function renderThemes(){
   $('themes').innerHTML=THEMES.map(([id,n])=>`<button class="rk${(id==='loki')===LK?' sel':''}" data-t="${id}" aria-pressed="${(id==='loki')===LK}"><canvas width="144" height="144"></canvas><span>${n}</span></button>`).join('');
   const was=LK;$('themes').querySelectorAll('.rk').forEach(b=>{const g=b.querySelector('canvas').getContext('2d');g.scale(2,2);LK=b.dataset.t==='loki';drawRocket(g,LK?34:36,LK?42:38,-Math.PI/4,LK?28:24,'classic',.35,.6)});LK=was}
 $('themes').addEventListener('click',e=>{const b=e.target.closest('.rk');if(!b)return;initAudio();LK=b.dataset.t==='loki';try{localStorage.setItem('orbitHopTheme',b.dataset.t)}catch(_){}
-  bayFx=1;chord(LK?[392,494,587,784]:[523,659,784,1047],.25);applyTheme();renderHangar()});
+  bayFx=1;LK?horn():chord([523,659,784,1047],.25);applyTheme();renderHangar()});
 const PLAIN=new Map(); // the texts written in the page itself, in their original words
 function applyTheme(){
   document.body.classList.toggle('loki',LK);POW.warp.c=LK?'#4fe08a':'#c77dff';
@@ -1608,7 +1645,7 @@ $('modes').querySelectorAll('.mode').forEach(b=>{const g=b.querySelector('canvas
 function teaseLoop(ms){if($('tease').hidden)return;const c=$('teaseC'),g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);try{TEASE[teaseId](g,320,240,ms/1000)}catch(e){}requestAnimationFrame(teaseLoop)}
 $('teaseBack').addEventListener('click',e=>{e.stopPropagation();$('tease').hidden=true});
 $('teaseLike').addEventListener('click',e=>{e.stopPropagation();likes[teaseId]=!likes[teaseId];$('teaseLike').setAttribute('aria-pressed',likes[teaseId]);try{localStorage.setItem('orbitHopLikes',JSON.stringify(likes))}catch(_){}if(likes[teaseId])chord([660,880],.15)});
-function start(){initAudio();reset();try{song=((+localStorage.getItem('orbitHopSong')||0)+1)%SONGS.length;localStorage.setItem('orbitHopSong',song)}catch(e){song=(song+1)%SONGS.length}state='play';$('pause').hidden=false;$('start').hidden=true;$('over').hidden=true;$('hangar').hidden=true;blip(440,.1,'triangle',.08,2)}
+function start(){initAudio();reset();try{song=((+localStorage.getItem('orbitHopSong')||0)+1)%tunes().length;localStorage.setItem('orbitHopSong',song)}catch(e){song=(song+1)%tunes().length}state='play';$('pause').hidden=false;$('start').hidden=true;$('over').hidden=true;$('hangar').hidden=true;blip(440,.1,'triangle',.08,2)}
 $('play').addEventListener('click',e=>{e.stopPropagation();start()});
 $('again').addEventListener('click',e=>{e.stopPropagation();start()});
 $('overHome').addEventListener('click',e=>{e.stopPropagation();if(state!=='over')return;state='menu';$('over').hidden=true;reset();renderMissions($('mStart'));placePromo('startPromo');renderPromo();updateFuel();$('start').hidden=false});
